@@ -22,10 +22,27 @@ max_depth is bounded by the retriever's supported maximum of 100.
 Each query record retains its query-text hash, language and stratum metadata,
 frozen relevant block IDs, ranked block IDs, block hashes, scores, metric
 values, and (for BM25) the query plan. It rejects duplicate/unknown ranking IDs
-and block hashes that do not match the evaluated release. The evaluation-level record also retains
-BM25 parameters, glossary identity/version, and configured language overrides.
+and block hashes that do not match the evaluated release. Ranking scores must
+be finite numbers or null; non-finite scores are rejected so the evidence record
+remains valid canonical JSON. The evaluation-level record also retains BM25
+parameters, glossary identity/version, and configured language overrides.
 This preserves retrieval and glossary provenance without copying query text into
 the evaluation result.
+
+### Custom retriever configuration
+
+Detailed evaluation of a non-BM25 retriever requires an
+`evaluation_configuration()` method returning a JSON-compatible mapping.
+The mapping must include every stable setting that can affect retrieval output,
+such as algorithm/version, model and revision, tokenizer, index or corpus
+revision, filters, reranking settings, and score/calibration parameters. The
+evaluator stores this mapping with the retriever's fully qualified Python type
+and freezes it into the evaluation record. Missing methods and non-mapping
+results are rejected rather than silently recording only a class name.
+
+Configuration values must be deterministic and must not contain credentials,
+API keys, or other secrets. Per-query rankings are evidence outputs, not
+configuration parameters; they should not be included in this mapping.
 
 Relevance is currently binary and comes from RetrievalFixture.expected_block_ids.
 Recall, precision, hit rate, and nDCG are reported at each requested cutoff.

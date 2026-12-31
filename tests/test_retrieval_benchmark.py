@@ -16,8 +16,17 @@ from eii.safety_types import RetrievedEvidence
 class SyntheticRetriever:
     """Return authored rankings without invoking a retrieval algorithm."""
 
-    def __init__(self, rankings: dict[str, tuple[str, ...]]) -> None:
+    def __init__(
+        self,
+        rankings: dict[str, tuple[str, ...]],
+        *,
+        configuration: dict[str, object] | None = None,
+    ) -> None:
         self.rankings = rankings
+        self.configuration = configuration or {"implementation": "synthetic-fixture-v1"}
+
+    def evaluation_configuration(self) -> dict[str, object]:
+        return dict(self.configuration)
 
     def retrieve(
         self,
@@ -359,6 +368,14 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "block hash"):
             evaluate_retriever_detailed(WrongHashRetriever({}), course, (case,))
 
+        class NonFiniteScoreRetriever(SyntheticRetriever):
+            def retrieve(self, course, query, *, limit=4, activity_id=None):
+                del query, limit, activity_id
+                return (RetrievedEvidence("A", course.blocks[0].hash, "A", float("nan")),)
+
+        with self.assertRaisesRegex(ValueError, "non-finite or invalid ranking score"):
+            evaluate_retriever_detailed(NonFiniteScoreRetriever({}), course, (case,))
+
     def test_rejects_query_set_judgment_query_and_metadata_drift(self):
         course = make_course(("A", "B"))
         base_case = make_case("q", "same query", ("A",), stratum="sr")
@@ -417,6 +434,54 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "metadata differs"):
             compare_retrieval_evaluations(base, language_variant)
+
+    def test_custom_retrievers_require_complete_stable_configuration(self):
+        course = make_course(("A", "B"))
+        case = make_case("q", "q", ("A",))
+        configured = evaluate_retriever_detailed(
+            SyntheticRetriever(
+                {"q": ("A",)},
+                configuration={"implementation": "semantic-v1", "model_revision": "abc123"},
+            ),
+            course,
+            (case,),
+            cutoffs=(1,),
+        )
+        self.assertEqual(configured.retriever_configuration["algorithm"], "custom")
+        self.assertTrue(
+            str(configured.retriever_configuration["retriever_type"]).endswith(
+                ".SyntheticRetriever"
+            )
+        )
+        self.assertEqual(
+            configured.retriever_configuration["parameters"],
+            {"implementation": "semantic-v1", "model_revision": "abc123"},
+        )
+
+        changed_configuration = evaluate_retriever_detailed(
+            SyntheticRetriever(
+                {"q": ("A",)},
+                configuration={"implementation": "semantic-v1", "model_revision": "def456"},
+            ),
+            course,
+            (case,),
+            cutoffs=(1,),
+        )
+        with self.assertRaisesRegex(ValueError, "incompatible retriever configurations"):
+            compare_retrieval_evaluations(configured, changed_configuration)
+
+        class UnconfiguredRetriever(SyntheticRetriever):
+            evaluation_configuration = None
+
+        with self.assertRaisesRegex(ValueError, "must implement evaluation_configuration"):
+            evaluate_retriever_detailed(UnconfiguredRetriever({"q": ("A",)}), course, (case,))
+
+        class InvalidConfigurationRetriever(SyntheticRetriever):
+            def evaluation_configuration(self):
+                return ["not", "a", "mapping"]
+
+        with self.assertRaisesRegex(TypeError, "must return a mapping"):
+            evaluate_retriever_detailed(InvalidConfigurationRetriever({"q": ("A",)}), course, (case,))
 
     def test_rejects_course_and_evaluation_configuration_drift(self):
         course = make_course(("A", "B"))

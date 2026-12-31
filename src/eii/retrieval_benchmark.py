@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from hashlib import sha256
+import math
 from typing import cast
 
 from .domain import CourseRelease, content_hash, freeze_json
@@ -65,7 +66,21 @@ def _retriever_configuration(
             "glossary_hash": content_hash(glossary) if glossary is not None else None,
         }
     else:
-        configuration = {"retriever_type": type(retriever).__name__}
+        configuration_provider = getattr(retriever, "evaluation_configuration", None)
+        if not callable(configuration_provider):
+            raise ValueError(
+                "custom retrievers must implement evaluation_configuration() "
+                "to support reproducible detailed evaluations"
+            )
+        parameters = configuration_provider()
+        if not isinstance(parameters, Mapping):
+            raise TypeError("custom retriever evaluation_configuration() must return a mapping")
+        retriever_type = f"{type(retriever).__module__}.{type(retriever).__qualname__}"
+        configuration = {
+            "algorithm": "custom",
+            "retriever_type": retriever_type,
+            "parameters": parameters,
+        }
     return cast(Mapping[str, object], freeze_json(configuration))
 
 
@@ -129,6 +144,17 @@ def evaluate_retriever_detailed(
             raise ValueError(
                 "retriever returned a block hash that does not match the course release"
             )
+        ranked_scores = tuple(result.score for result in retrieved)
+        if any(
+            score is not None
+            and (
+                isinstance(score, bool)
+                or not isinstance(score, (int, float))
+                or not math.isfinite(score)
+            )
+            for score in ranked_scores
+        ):
+            raise ValueError("retriever returned a non-finite or invalid ranking score")
         query_plan: Mapping[str, object] | None = None
         effective_query_language = case.query_language
         if isinstance(active_retriever, BM25Retriever):
@@ -149,7 +175,7 @@ def evaluate_retriever_detailed(
                 relevant_block_ids=tuple(sorted(relevant)),
                 ranked_block_ids=ranked_ids,
                 ranked_block_hashes=tuple(result.block_hash for result in retrieved),
-                ranked_scores=tuple(result.score for result in retrieved),
+                ranked_scores=ranked_scores,
                 metrics=metric_values(ranked_ids, relevant, normalized_cutoffs),
                 query_plan=query_plan,
             )
