@@ -4,5 +4,6 @@ All values in this directory are synthetic and exist only as implementation test
 
 - paired-microfixture.json provides an exhaustively enumerable paired-bootstrap distribution and exact type-7 percentile values.
 - clustered-stratified-microfixture.json describes cluster preservation, duplicate cluster draws, fixed stratum weights and a non-estimable single-cluster stratum.
+- judgment-coverage-microfixture.json distinguishes judged-negative from unjudged blocks and labels pooled recall as qrels-relative.
 
 These fixtures do not mean bootstrap code or acceptance tests have been implemented. The required tests are specified in docs/val-008/acceptance-test-plan.md.
