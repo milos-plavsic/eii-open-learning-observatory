@@ -32,18 +32,21 @@ Status: specification of future acceptance tests. These tests are not yet implem
 | CI-15 | Metric coverage | All supported metric families and cutoffs supplied | Every declared metric/cutoff has a result; MRR names max_depth |
 | CI-16 | Finite values | NaN, infinity or invalid metric values supplied | Input rejected; no non-finite JSON output |
 | CI-17 | Configuration validation | Invalid confidence level, zero/negative replicas or missing seed | Input rejected |
-| CI-18 | Minimum replication policy | Replicates below confirmatory minimum | Rejected for confirmatory reports or clearly marked exploratory; never silently treated as confirmatory |
+| CI-18 | Minimum replication policy | Replicates below 10,000 | Rejected for confirmatory reports or clearly marked exploratory; never silently treated as confirmatory |
 | CI-19 | Immutable inputs | Run inference then compare source objects | Source evaluation and comparison remain unchanged |
 | CI-20 | Point estimate agreement | Bootstrap report uses the same frozen query weights | Reported point estimate exactly matches existing aggregate metrics/delta |
 | CI-21 | Bounds | Randomized valid input | Lower limit <= point estimate <= upper limit and all values finite |
 | CI-22 | Empty / incomplete pairs | Query missing from one arm or labels differ | Reject before resampling |
 | CI-23 | No unjudged top-k | Evaluated top-k includes an unjudged block | Final benchmark report fails closed |
-| CI-24 | Provenance | Generate a report | Includes manifest hash, method, resampling unit, strata, cluster counts, seed, RNG identity, replicate count and quantile convention |
+| CI-24 | Provenance | Generate a frozen report | Requires manifest ID/hash, qrels version/hash, code revision, method, resampling unit, strata, cluster counts, seed, RNG identity, replicate count and quantile convention |
 | CI-25 | Runtime compatibility | Run supported Python matrix | Golden resampling vectors and serialized report remain stable |
+| CI-26 | Incomplete qrels denominator | Pool is not exhaustive for a query | Metric is labeled qrels-relative Recall@k; no corpus-wide recall claim is emitted |
+| CI-27 | RNG golden vector | Fixed seed and canonical sorted cluster/stratum inputs | The named random53 randbelow helper returns the same index stream on CPython 3.11–3.14 |
+| CI-28 | Course aggregation | Courses have unequal query counts | Per-course results remain primary; any pooled descriptive aggregate applies and reports preregistered fixed weights |
 
 ## Synthetic fixture for exact interval arithmetic
 
-Use two independently sampled query units with per-query paired deltas:
+Use two independently sampled query units with per-query paired deltas. This fixture tests exact arithmetic for a small exhaustive bootstrap distribution only; it is not a permitted confirmatory replicate count:
 
 | Query | Control metric | Treatment metric | Difference |
 |---|---:|---:|---:|
@@ -82,7 +85,7 @@ Use a separately seeded outer simulation loop. Report empirical coverage of nomi
 - near-zero and high retrieval-performance distributions;
 - identical and strongly correlated control/treatment arms.
 
-Use at least 2,000 outer simulated datasets per scenario for a stable coverage estimate in the final validation study; report the Monte Carlo standard error of coverage. This is a proposed validation target and may be increased if coverage is near a decision threshold. Do not tune the method on the final empirical corpus.
+Use at least 2,000 outer simulated datasets per scenario for a stable coverage estimate in the final validation study; report the Monte Carlo standard error of coverage. This is a proposed validation target and may be increased if coverage is near a decision threshold. At nominal 95% coverage and 2,000 independent simulations, the Monte Carlo standard error is approximately 0.49 percentage points. Do not tune the method on the final empirical corpus.
 
 ## Integration acceptance
 
@@ -90,7 +93,9 @@ Use at least 2,000 outer simulated datasets per scenario for a stable coverage e
 - Bootstrap consumes the stored per-query metric records and does not call a retriever.
 - Control and treatment are sampled with the same cluster multiplicities in every replicate.
 - The point estimate equals the current paired aggregate delta.
-- The report carries course, manifest and qrels identity.
+- The report carries course, manifest and qrels identity; provenance must be supplied from a validated manifest, not guessed from the comparison.
+- Pooled course outputs are descriptive only unless course weights and target estimand were predeclared.
+- Recall labels distinguish qrels-relative from corpus-wide recall.
 - Existing detailed evaluation and paired-comparison tests continue to pass unchanged.
 
 ## Review gate
