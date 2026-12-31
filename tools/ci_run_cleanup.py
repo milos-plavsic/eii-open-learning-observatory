@@ -14,12 +14,13 @@ def is_superseded_run(
     target_sha: str,
     current_run_id: int,
 ) -> bool:
-    """Return true only for an older active CI run on this exact PR source branch.
+    """Return true only for an older active PR run on this exact source branch.
 
-    GitHub Actions run IDs are monotonically increasing within a repository.
-    The strict less-than guard prevents a delayed cleanup job from cancelling
-    a run created after the cleanup job itself, even when that newer run has a
-    different head SHA.
+    Push-triggered runs are independent branch-validation runs and are never
+    selected by PR cleanup, even when their SHA is stale. GitHub Actions run
+    IDs are monotonically increasing within a repository. The strict
+    less-than guard also prevents delayed cleanup from cancelling a newer
+    pull-request run, even when that run has a different head SHA.
     """
     if (
         not isinstance(current_run_id, int)
@@ -39,7 +40,7 @@ def is_superseded_run(
     return (
         run_id < current_run_id
         and run.get("path") == ".github/workflows/ci.yml"
-        and run.get("event") in {"push", "pull_request"}
+        and run.get("event") == "pull_request"
         and head_repository.get("full_name") == target_repository
         and run.get("head_branch") == target_branch
         and run.get("head_sha") != target_sha
