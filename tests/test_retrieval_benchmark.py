@@ -576,6 +576,7 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         )
 
         self.assertEqual(retriever.retrieve_calls, 1)
+        self.assertIsNone(result.per_query[0].query_plan)
         self.assertEqual(result.retriever_configuration["algorithm"], "custom")
         self.assertTrue(
             str(result.retriever_configuration["retriever_type"]).endswith(
