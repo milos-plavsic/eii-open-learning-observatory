@@ -227,30 +227,41 @@ jobs:
         run: |
           brew install openssl@3
           echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
-      - name: Install OpenSSL 3 on Windows
+      - name: Install OpenSSL 3 or newer on Windows
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $candidates = @(
             "C:\Program Files\Git\mingw64\bin",
             "C:\Program Files\Git\usr\bin",
+            "C:\Program Files\OpenSSL\bin",
             "C:\Program Files\OpenSSL-Win64\bin"
           )
+          $supportedVersion = '^OpenSSL ([3-9]|[1-9][0-9]*)\.'
           $selected = $null
           foreach ($candidate in $candidates) {
             $executable = Join-Path $candidate "openssl.exe"
             if (-not (Test-Path $executable)) { continue }
             $detected = & $executable version
-            if ($LASTEXITCODE -eq 0 -and $detected -match '^OpenSSL 3\.') {
+            if ($LASTEXITCODE -eq 0 -and $detected -match $supportedVersion) {
               $selected = $candidate
               break
             }
           }
           if (-not $selected) {
-            choco install openssl --version=3.6.2 --yes --no-progress --execution-timeout=300
+            choco install openssl --version=4.1.1 --yes --no-progress --execution-timeout=300
             if ($LASTEXITCODE -ne 0) { throw "bounded OpenSSL installation failed" }
-            $selected = "C:\Program Files\OpenSSL-Win64\bin"
+            foreach ($candidate in @("C:\Program Files\OpenSSL\bin", "C:\Program Files\OpenSSL-Win64\bin")) {
+              $executable = Join-Path $candidate "openssl.exe"
+              if (-not (Test-Path $executable)) { continue }
+              $detected = & $executable version
+              if ($LASTEXITCODE -eq 0 -and $detected -match $supportedVersion) {
+                $selected = $candidate
+                break
+              }
+            }
           }
+          if (-not $selected) { throw "OpenSSL 3 or newer executable was not found after installation" }
           & (Join-Path $selected "openssl.exe") version
           if ($LASTEXITCODE -ne 0) { throw "OpenSSL executable self-check failed" }
           $selected | Out-File -FilePath $env:GITHUB_PATH -Append

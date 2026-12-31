@@ -30,7 +30,6 @@ from .retrieval_benchmark_types import (
     RetrievalRankMovement,
 )
 
-
 __all__ = [
     "RetrievalAblationResult",
     "RetrievalBenchmarkCase",
