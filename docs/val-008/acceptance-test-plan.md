@@ -52,6 +52,16 @@ Status: specification of future acceptance tests. These tests are not yet implem
 | CI-35 | RNG strict boundary | Force u=limit-1, u=limit and u=N-1 for a non-dividing n | Accept limit-1; reject limit and N-1; accepted values are exactly [0, limit) |
 | CI-36 | Purposive query selection | No eligible cluster frame or probability sampling record is supplied | Report only finite benchmark score or explicitly label interval model-based stability; no design-based representativeness claim |
 | CI-37 | Weight provenance | Sample-mix weights versus external target weights are specified | Report observed shares and selected weights; reject post-outcome or undocumented weights |
+| CI-38 | Query versus information-need weighting | A cluster has multiple predeclared variants in one stratum | Primary query-weighted estimate gives each frozen query equal weight; cluster contribution follows its query count; report cluster-size distribution |
+| CI-39 | Variant generation freeze | Variant counts differ or are changed after outcome inspection | Reject unmanifested variants or flag protocol deviation; do not silently alter the estimand |
+| CI-40 | Equal-cluster sensitivity | Query-weighted primary and equal-information-need sensitivity are both requested | Report as distinct estimands with separate labels and weights; never substitute one for the other |
+| CI-41 | Small signature group tiers | Membership-signature groups contain 1, 2, 5, 10, 15, 20 and 30 clusters | Apply non-estimable/exploratory/restricted/eligible tiers exactly; 20+ is not an automatic adequacy pass |
+| CI-42 | Simulation-backed adequacy | Coverage simulation is run for each supported group-size/dependence regime | Confirmatory use is allowed only for validated regimes meeting preregistered coverage and Monte Carlo precision criteria; otherwise restriction remains |
+| CI-43 | Positive/negative agreement | Two-rater binary table has known a,b,c,d counts | Positive agreement = 2a/(2a+b+c); negative agreement = 2d/(2d+b+c); raw agreement and marginal prevalence match the table |
+| CI-44 | Degenerate agreement | A class-specific denominator or kappa denominator is zero | Statistic is reported NA with explicit reason, not zero or an exception hidden from the report |
+| CI-45 | Agreement independence | Multiple document judgments belong to the same query | Any agreement uncertainty procedure resamples the query-level or higher independent unit, not individual pairs |
+| CI-46 | Governance gate | A course lacks any required rights/privacy/storage/retention approval | Collection/assessor assignment is blocked and source remains quarantined |
+| CI-47 | Governance change control | Source, purpose, recipient, hosting jurisdiction or publication plan changes | Require renewed approval before further processing or release |
 
 ## Synthetic fixture for exact interval arithmetic
 
@@ -98,6 +108,8 @@ Use a separately seeded outer simulation loop. Report empirical coverage of nomi
 - identical and strongly correlated control/treatment arms.
 
 Use at least 2,000 outer simulated datasets per scenario for a stable coverage estimate in the final validation study; report the Monte Carlo standard error of coverage. This is a proposed validation target and may be increased if coverage is near a decision threshold. At nominal 95% coverage and 2,000 independent simulations, the Monte Carlo standard error is approximately 0.49 percentage points. Do not tune the method on the final empirical corpus.
+
+For cluster-adequacy calibration, vary membership-signature group size at 2, 3, 5, 10, 15, 20, 30 and 50 clusters where feasible. Preregister a confirmatory coverage tolerance of 93%–97% for nominal 95% intervals and report Monte Carlo standard errors. If a regime falls outside tolerance, or Monte Carlo uncertainty prevents a clear decision, classify that regime as restricted; increase outer simulations (for example to at least 10,000) when the result is near a boundary. Report bias and mean interval width alongside coverage. A count tier alone never establishes adequacy.
 
 ## Integration acceptance
 
