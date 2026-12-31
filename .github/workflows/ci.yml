@@ -48,7 +48,7 @@ jobs:
               return (
                   run.get("path") == ".github/workflows/ci.yml"
                   and run.get("event") in {"push", "pull_request"}
-                  and run.get("head_repository", {}).get("full_name") == target_repository
+                  and head_repository.get("full_name") == target_repository
                   and run.get("head_branch") == target_branch
                   and run.get("head_sha") != target_sha
                   and run.get("status") in {"queued", "in_progress"}
