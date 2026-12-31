@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Exact arithmetic fixture for paired bootstrap and type-7 percentile quantile tests. Synthetic values only.",
+  "estimand": "query_macro_mean_treatment_minus_control",
+  "resampling": {
+    "unit": "query",
+    "sample_size": 2,
+    "replacement": true,
+    "enumeration": "all_ordered_samples",
+    "confidence_level": 0.95,
+    "quantile_method": "Hyndman-Fan type 7",
+    "replicates": 4
+  },
+  "observations": [
+    {
+      "query_id": "q1",
+      "control": 0.25,
+      "treatment": 0.75,
+      "paired_delta": 0.5
+    },
+    {
+      "query_id": "q2",
+      "control": 0.75,
+      "treatment": 0.25,
+      "paired_delta": -0.5
+    }
+  ],
+  "expected": {
+    "draws": [
+      {
+        "query_ids": [
+          "q1",
+          "q1"
+        ],
+        "mean_delta": 0.5
+      },
+      {
+        "query_ids": [
+          "q1",
+          "q2"
+        ],
+        "mean_delta": 0
+      },
+      {
+        "query_ids": [
+          "q2",
+          "q1"
+        ],
+        "mean_delta": 0
+      },
+      {
+        "query_ids": [
+          "q2",
+          "q2"
+        ],
+        "mean_delta": -0.5
+      }
+    ],
+    "sorted_bootstrap_deltas": [
+      -0.5,
+      0,
+      0,
+      0.5
+    ],
+    "point_estimate": 0,
+    "lower_percentile": -0.4625,
+    "upper_percentile": 0.4625
+  }
+}

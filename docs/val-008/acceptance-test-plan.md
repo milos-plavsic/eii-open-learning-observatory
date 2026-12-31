@@ -1,0 +1,106 @@
+# VAL-008 statistical inference acceptance test plan
+
+Status: specification of future acceptance tests. These tests are not yet implemented or passing. A Phase 3 implementation PR must add executable tests that satisfy every required case below.
+
+## Test layers
+
+1. Unit tests for pure resampling, aggregation and interval functions.
+2. Property-based tests for invariants across randomized query/cluster layouts.
+3. Deterministic micro-fixtures with analytically enumerable bootstrap distributions.
+4. Simulation tests for empirical coverage, bias and interval width.
+5. Integration tests using the existing RetrievalComparison output.
+6. CI tests across supported Python 3.11, 3.12, 3.13 and 3.14.
+
+## Required unit and contract tests
+
+| ID | Test | Setup | Required result |
+|---|---|---|---|
+| CI-01 | Identical arms | Control and treatment per-query metrics are identical | Every paired delta is exactly zero; every bootstrap delta interval is [0, 0] |
+| CI-02 | Pairing | Two queries have opposite treatment effects | Same sampled IDs/multiplicities are used in both arms; independent-arm resampling is never used |
+| CI-03 | Enumerated micro-fixture | Two query deltas are +0.5 and -0.5; sample two queries with replacement; enumerate all four ordered draws | Bootstrap deltas are [-0.5, 0, 0, +0.5]; type-7 95% percentile limits are [-0.4625, +0.4625] |
+| CI-04 | Paired covariance | Both arms are highly correlated per query | Paired interval reflects per-query differences and is not computed from separate arm intervals |
+| CI-05 | Seed determinism | Identical input/configuration/seed | Identical resample stream and serialized report |
+| CI-06 | Seed provenance | Same data with a different seed | Seed and RNG metadata change; point estimate remains unchanged |
+| CI-07 | Row-order invariance | Shuffle input query order | Same result after canonical pairing by query_id |
+| CI-08 | Cluster integrity | Multiple queries share a cluster_id | Every draw includes all queries in a selected cluster; no partial cluster appears |
+| CI-09 | Cluster multiplicity | A cluster is sampled twice | Its queries appear twice in the replicate; duplicates are not deduplicated |
+| CI-10 | Singleton fallback | cluster_id absent and no dependency group declared | Each query is a singleton resampling unit |
+| CI-11 | Stratum preservation | Multiple strata with unequal original sizes | Original stratum weights remain fixed in each replicate |
+| CI-12 | Cluster/stratum conflict | Same cluster_id appears in two strata | Input rejected with a useful validation error |
+| CI-13 | Non-estimable stratum | A stratum has only one independent cluster | No query-level fallback; explicit error or unavailable interval with reason |
+| CI-14 | Unequal clusters | Cluster sizes differ | Query-weighted estimand is preserved and documented |
+| CI-15 | Metric coverage | All supported metric families and cutoffs supplied | Every declared metric/cutoff has a result; MRR names max_depth |
+| CI-16 | Finite values | NaN, infinity or invalid metric values supplied | Input rejected; no non-finite JSON output |
+| CI-17 | Configuration validation | Invalid confidence level, zero/negative replicas or missing seed | Input rejected |
+| CI-18 | Minimum replication policy | Replicates below confirmatory minimum | Rejected for confirmatory reports or clearly marked exploratory; never silently treated as confirmatory |
+| CI-19 | Immutable inputs | Run inference then compare source objects | Source evaluation and comparison remain unchanged |
+| CI-20 | Point estimate agreement | Bootstrap report uses the same frozen query weights | Reported point estimate exactly matches existing aggregate metrics/delta |
+| CI-21 | Bounds | Randomized valid input | Lower limit <= point estimate <= upper limit and all values finite |
+| CI-22 | Empty / incomplete pairs | Query missing from one arm or labels differ | Reject before resampling |
+| CI-23 | No unjudged top-k | Evaluated top-k includes an unjudged block | Final benchmark report fails closed |
+| CI-24 | Provenance | Generate a report | Includes manifest hash, method, resampling unit, strata, cluster counts, seed, RNG identity, replicate count and quantile convention |
+| CI-25 | Runtime compatibility | Run supported Python matrix | Golden resampling vectors and serialized report remain stable |
+
+## Synthetic fixture for exact interval arithmetic
+
+Use two independently sampled query units with per-query paired deltas:
+
+| Query | Control metric | Treatment metric | Difference |
+|---|---:|---:|---:|
+| q1 | 0.25 | 0.75 | +0.50 |
+| q2 | 0.75 | 0.25 | -0.50 |
+
+For sample size two and exhaustive enumeration of the four ordered samples with replacement:
+
+| Draw | Resampled queries | Mean paired delta |
+|---|---|---:|
+| 1 | q1, q1 | +0.50 |
+| 2 | q1, q2 | 0.00 |
+| 3 | q2, q1 | 0.00 |
+| 4 | q2, q2 | -0.50 |
+
+Sorted distribution: [-0.50, 0, 0, +0.50]. With the type-7 quantile convention, the 2.5th and 97.5th percentiles are -0.4625 and +0.4625. This fixture is an exact arithmetic oracle, not a claim about a useful sample size or a production confidence interval.
+
+## Required property-based tests
+
+- Reordering queries does not change results when identity is stable.
+- Adding the same constant to both arms for every query leaves paired deltas unchanged.
+- Swapping control and treatment negates every delta and reverses/negates interval endpoints.
+- Duplicating every independent query the same number of times leaves query-weighted point estimates unchanged; uncertainty behaviour must reflect the changed declared sampling design rather than pretending duplicated observations are independent when they share a cluster.
+- A zero-effect paired dataset produces a zero delta interval.
+- Every replicate's selected units satisfy the cluster and stratum rules.
+- All output values are finite and within mathematically valid metric bounds.
+
+## Required simulation study
+
+Use a separately seeded outer simulation loop. Report empirical coverage of nominal 95% intervals, mean interval width and bias for:
+- independent query effects;
+- positive intra-cluster correlation;
+- unequal cluster sizes;
+- language/subject strata with unequal sample shares;
+- very small cluster counts;
+- near-zero and high retrieval-performance distributions;
+- identical and strongly correlated control/treatment arms.
+
+Use at least 2,000 outer simulated datasets per scenario for a stable coverage estimate in the final validation study; report the Monte Carlo standard error of coverage. This is a proposed validation target and may be increased if coverage is near a decision threshold. Do not tune the method on the final empirical corpus.
+
+## Integration acceptance
+
+- A paired RetrievalComparison is accepted only when existing compatibility checks pass.
+- Bootstrap consumes the stored per-query metric records and does not call a retriever.
+- Control and treatment are sampled with the same cluster multiplicities in every replicate.
+- The point estimate equals the current paired aggregate delta.
+- The report carries course, manifest and qrels identity.
+- Existing detailed evaluation and paired-comparison tests continue to pass unchanged.
+
+## Review gate
+
+Before a Phase 3 implementation is marked complete:
+- a reviewer checks the estimand against the actual benchmark sampling process;
+- a reviewer audits pairing and cluster/stratum sampling for accidental independence assumptions;
+- a reviewer checks all exact fixture outputs independently;
+- simulation coverage and Monte Carlo uncertainty are inspected;
+- the generated report is reproduced from a clean environment;
+- the review findings and resolution are recorded in the implementation PR.
+
+A green test suite alone is not the review gate.

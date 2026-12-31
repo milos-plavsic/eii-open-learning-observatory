@@ -1,0 +1,96 @@
+# VAL-008 Phase 3 implementation checklist
+
+Status: not implemented. Checkboxes are acceptance gates, not statements of completed work.
+
+## A. Statistical API and core types
+
+- [ ] Add immutable bootstrap configuration and result types in the dedicated statistics module.
+- [ ] Define and validate confidence level, replicate count, seed, quantile method, RNG identity and supported resampling design.
+- [ ] Require explicit seed for all published/confirmatory reports.
+- [ ] Validate metric key/cutoff consistency, finite values and exact query pairing.
+- [ ] Keep the existing evaluator and paired-comparison APIs backward-compatible.
+- [ ] Avoid a new mandatory runtime dependency; document and pin any optional numerical dependency if justified.
+- [ ] Make the result JSON-serializable and include complete methodological provenance.
+
+## B. Query and cluster resampling
+
+- [ ] Implement query-level paired bootstrap for independent queries.
+- [ ] Implement stratified cluster bootstrap using the existing stratum and cluster_id metadata.
+- [ ] Treat a missing cluster_id as query_id singleton only when no declared dependency grouping exists.
+- [ ] Preserve cluster membership and repeated cluster draws; never deduplicate bootstrap samples.
+- [ ] Preserve fixed original stratum weights.
+- [ ] Reject a cluster assigned to multiple strata.
+- [ ] Fail closed or return an explicit non-estimable result for a stratum with fewer than two resampling clusters.
+- [ ] Report cluster counts, cluster-size distribution and small-cluster-count warnings.
+- [ ] Do not silently substitute query bootstrap for unavailable cluster bootstrap.
+
+## C. Paired inference and intervals
+
+- [ ] Apply identical sampled query/cluster multiplicities to control and treatment.
+- [ ] Compute per-replicate treatment-minus-control differences from paired query-level values.
+- [ ] Calculate percentile intervals with the predeclared type-7 quantile convention.
+- [ ] Report arm estimates and paired-difference intervals separately.
+- [ ] Cover Recall@k, Precision@k, hit rate@k, MRR@max_depth and binary nDCG@k.
+- [ ] Keep the primary endpoint predeclared in the benchmark manifest.
+- [ ] Report secondary metrics as descriptive unless multiplicity is controlled.
+- [ ] Do not emit p-values, significant flags or single better/worse verdicts in this phase.
+- [ ] Include warnings for poor/degenerate performance and inadequate independent clusters.
+
+## D. Reproducibility and robustness
+
+- [ ] Pin the RNG algorithm identity and record runtime details.
+- [ ] Prove same-seed reproducibility on all supported Python versions.
+- [ ] Prove the source evaluation objects are not mutated.
+- [ ] Add deterministic enumeration fixtures for known bootstrap distributions.
+- [ ] Add property-based tests for interval bounds, pairing, row-order invariance and cluster integrity.
+- [ ] Run a simulation study for coverage and interval width under independent and clustered data.
+- [ ] Include unequal cluster sizes, imbalanced strata, few clusters and low-performance cases.
+- [ ] Record simulation configuration, seeds and outputs.
+
+## E. Reporting and governance
+
+- [ ] Add a report format containing point estimates, lower/upper limits, paired deltas, sample sizes and provenance.
+- [ ] Clearly distinguish query-level sampling uncertainty from course-population inference.
+- [ ] Fail closed when any evaluated top-k item is unjudged.
+- [ ] Record pool construction, audit coverage and qrels version.
+- [ ] State that bootstrap intervals do not correct invalid labels or course-selection bias.
+- [ ] Add docs and examples without claiming real-course quality before empirical evaluation.
+
+## F. Parallel workstream B: real-course collection
+
+- [ ] Identify candidate course releases and confirm EII's right to use each release for research and publication.
+- [ ] Exclude learner records, grades, submissions, identifiers, private communications and other personal data.
+- [ ] Define subject, level, language and course inclusion criteria before collection.
+- [ ] Snapshot course materials and record release IDs, hashes, language, licence/permission and collection date.
+- [ ] Define query-elicitation sources and prevent use of test queries in system tuning.
+- [ ] Create stable query IDs, strata and dependency cluster IDs.
+- [ ] Define candidate systems and fixed pool depth before assessors see results.
+- [ ] Add a random out-of-pool audit sample to investigate pool incompleteness.
+- [ ] Prepare a collection manifest and review it before any benchmark freeze.
+- [ ] Do not mark this workstream complete until corpus permissions, snapshots, queries and pool coverage are reviewed.
+
+## G. Parallel workstream C: independent relevance labeling
+
+- [ ] Approve a binary v1.0 relevance rubric before production labeling.
+- [ ] Recruit two independent assessors per query-document pair and an adjudicator.
+- [ ] Record subject and language competence and conflicts of interest.
+- [ ] Train assessors on a separate calibration set.
+- [ ] Blind assessors to system identity, arm and ranking position.
+- [ ] Randomize candidate-document order and retain assignment logs.
+- [ ] Capture two original judgments; never overwrite disagreement with the adjudicated value.
+- [ ] Calculate raw agreement, Cohen's kappa and class-specific agreement before adjudication.
+- [ ] Review low-agreement languages/strata and revise the rubric only before final freeze.
+- [ ] Adjudicate disagreements with a reason code and immutable audit trail.
+- [ ] Freeze final binary qrels with assessor protocol/version and hashes.
+- [ ] Do not mark this workstream complete until a reviewer checks label provenance, agreement and adjudication records.
+
+## H. VAL-008 v1.0 freeze and closure
+
+- [ ] Freeze course release snapshots, query set, qrels, strata, clusters, candidate pool, metric configuration and code revision in one manifest.
+- [ ] Hash every frozen artifact and record a manifest version.
+- [ ] Separate development queries from final evaluation queries.
+- [ ] Run the final evaluation once against the frozen manifest and archive the raw evidence.
+- [ ] Publish course- and language-stratified metrics, paired glossary-ablation effects and confidence intervals.
+- [ ] Complete independent methodological and technical review.
+- [ ] Confirm all closure evidence in issue #7 and link each evidence artifact.
+- [ ] Close VAL-008 only after an explicit closure review. Graded relevance remains a separately scoped extension.
