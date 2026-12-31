@@ -26,8 +26,8 @@ Status: specification of future acceptance tests. These tests are not yet implem
 | CI-09 | Cluster multiplicity | A cluster is sampled twice | Its queries appear twice in the replicate; duplicates are not deduplicated |
 | CI-10 | Singleton fallback | cluster_id absent and no dependency group declared | Each query is a singleton resampling unit |
 | CI-11 | Stratum preservation | Multiple strata with unequal original sizes | Original stratum weights remain fixed in each replicate |
-| CI-12 | Cluster/stratum conflict | Same cluster_id appears in two strata | Input rejected with a useful validation error |
-| CI-13 | Non-estimable stratum | A stratum has only one independent cluster | No query-level fallback; explicit error or unavailable interval with reason |
+| CI-12 | Cross-stratum cluster | A translated/paraphrased query family contains queries in multiple strata | Preserve one cluster_id and one shared draw/multiplicity across every represented stratum; do not reject or split it |
+| CI-13 | Non-estimable signature group | A cluster-membership-signature group has only one independent cluster | No query-level fallback; explicit error or unavailable confirmatory interval with reason |
 | CI-14 | Unequal clusters | Cluster sizes differ | Query-weighted estimand is preserved and documented |
 | CI-15 | Metric coverage | All supported metric families and cutoffs supplied | Every declared metric/cutoff has a result; MRR names max_depth |
 | CI-16 | Finite values | NaN, infinity or invalid metric values supplied | Input rejected; no non-finite JSON output |
@@ -46,6 +46,12 @@ Status: specification of future acceptance tests. These tests are not yet implem
 | CI-29 | Judged negative vs unjudged | A query has a judged negative block and a separate unjudged block | They remain distinct; only the former counts as relevance 0 |
 | CI-30 | Official qrels requirement | Final VAL-008 mode receives only legacy expected_block_ids | Reject because official mode requires explicit qrels judgment coverage |
 | CI-31 | Paired qrels identity | Two arms have different qrels version/hash or judgment sets | Reject before inference even when relevant IDs happen to match |
+| CI-32 | Inference target | Frozen query set is a finite census versus sampled clusters from a defined frame | Finite-set score is exact; superpopulation interval names its target, conditioning, selection assumptions and weight basis |
+| CI-33 | Cross-stratum family fixture | Related query variants share a cluster across sr/en strata | Whole family is sampled together; each draw applies identical cluster multiplicity across languages and both arms |
+| CI-34 | Membership-signature grouping | Multiple cluster families share a stratum-membership signature | Resample whole clusters only within their signature group; preserve group draw counts and fixed stratum weights |
+| CI-35 | RNG strict boundary | Force u=limit-1, u=limit and u=N-1 for a non-dividing n | Accept limit-1; reject limit and N-1; accepted values are exactly [0, limit) |
+| CI-36 | Purposive query selection | No eligible cluster frame or probability sampling record is supplied | Report only finite benchmark score or explicitly label interval model-based stability; no design-based representativeness claim |
+| CI-37 | Weight provenance | Sample-mix weights versus external target weights are specified | Report observed shares and selected weights; reject post-outcome or undocumented weights |
 
 ## Synthetic fixture for exact interval arithmetic
 
@@ -70,11 +76,12 @@ Sorted distribution: [-0.50, 0, 0, +0.50]. With the type-7 quantile convention, 
 ## Required property-based tests
 
 - Reordering queries does not change results when identity is stable.
+- A cluster spanning multiple strata is never split and its single multiplicity is applied to all member queries.
 - Adding the same constant to both arms for every query leaves paired deltas unchanged.
 - Swapping control and treatment negates every delta and reverses/negates interval endpoints.
 - Duplicating every independent query the same number of times leaves query-weighted point estimates unchanged; uncertainty behaviour must reflect the changed declared sampling design rather than pretending duplicated observations are independent when they share a cluster.
 - A zero-effect paired dataset produces a zero delta interval.
-- Every replicate's selected units satisfy the cluster and stratum rules.
+- Every replicate's selected units satisfy cluster-membership-signature rules, preserve crossed clusters and use one cluster multiplicity across all their strata and both arms.
 - All output values are finite and within mathematically valid metric bounds.
 
 ## Required simulation study
@@ -97,6 +104,7 @@ Use at least 2,000 outer simulated datasets per scenario for a stable coverage e
 - Control and treatment are sampled with the same cluster multiplicities in every replicate.
 - The point estimate equals the current paired aggregate delta.
 - The report carries course, manifest and qrels identity; provenance must be supplied from a validated manifest, not guessed from the comparison.
+- The report identifies the finite-set score separately from a conditional superpopulation interval and records the sampling frame/assumptions.
 - Pooled course outputs are descriptive only unless course weights and target estimand were predeclared.
 - Recall/nDCG labels distinguish qrels-relative from exhaustive corpus judgments.
 - A judged-negative block is distinguishable from an unjudged block.
