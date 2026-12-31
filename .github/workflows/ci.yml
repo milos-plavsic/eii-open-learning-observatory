@@ -20,6 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_SHA: ${{ github.event.pull_request.head.sha }}
+          TARGET_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           TARGET_BRANCH: ${{ github.head_ref }}
         run: |
           python - <<'PY'
@@ -32,12 +33,47 @@ jobs:
           repository = os.environ["GITHUB_REPOSITORY"]
           token = os.environ["GH_TOKEN"]
           target_sha = os.environ["TARGET_SHA"]
+          target_repository = os.environ["TARGET_REPOSITORY"]
           target_branch = os.environ["TARGET_BRANCH"]
+          if not target_repository or "/" not in target_repository:
+              raise RuntimeError("The pull request head repository could not be determined")
           headers = {
               "Accept": "application/vnd.github+json",
               "Authorization": f"Bearer {token}",
               "X-GitHub-Api-Version": "2022-11-28",
           }
+
+          def is_superseded_run(run):
+              head_repository = run.get("head_repository") or {}
+              return (
+                  run.get("path") == ".github/workflows/ci.yml"
+                  and run.get("event") in {"push", "pull_request"}
+                  and run.get("head_repository", {}).get("full_name") == target_repository
+                  and run.get("head_branch") == target_branch
+                  and run.get("head_sha") != target_sha
+                  and run.get("status") in {"queued", "in_progress"}
+              )
+
+          # Regression guard: a same-named branch from another fork must survive.
+          target_owner, target_name = target_repository.split("/", 1)
+          other_fork_owner = "__ci-isolation-test-fork__"
+          if other_fork_owner == target_owner:
+              other_fork_owner = "__ci-isolation-test-fork-2__"
+          common_run = {
+              "path": ".github/workflows/ci.yml",
+              "event": "pull_request",
+              "head_branch": target_branch,
+              "head_sha": "0" * 40,
+              "status": "queued",
+          }
+          assert not is_superseded_run({
+              **common_run,
+              "head_repository": {"full_name": f"{other_fork_owner}/{target_name}"},
+          }), "A same-named branch from another fork must not be cancelled"
+          assert is_superseded_run({
+              **common_run,
+              "head_repository": {"full_name": target_repository},
+          }), "An obsolete run from this PR's head repository should be eligible"
 
           page = 1
           runs = []
@@ -54,15 +90,7 @@ jobs:
                   break
               page += 1
 
-          stale_runs = [
-              run
-              for run in runs
-              if run.get("path") == ".github/workflows/ci.yml"
-              and run.get("event") in {"push", "pull_request"}
-              and run.get("head_branch") == target_branch
-              and run.get("head_sha") != target_sha
-              and run.get("status") in {"queued", "in_progress"}
-          ]
+          stale_runs = [run for run in runs if is_superseded_run(run)]
 
           cancelled = 0
           for run in stale_runs:
@@ -85,9 +113,9 @@ jobs:
                   raise
 
           print(
-              f"Checked {len(runs)} CI runs for branch {target_branch}; "
+              f"Checked {len(runs)} CI runs for {target_repository}@{target_branch}; "
               f"requested cancellation for {cancelled} superseded run(s). "
-              f"Preserved all runs for head {target_sha}."
+              f"Preserved other repositories' runs and all runs for head {target_sha}."
           )
           PY
 
