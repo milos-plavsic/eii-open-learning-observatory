@@ -554,6 +554,44 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         self.assertEqual(paired.rank_movements[0].control_rank, None)
         self.assertEqual(paired.rank_movements[0].treatment_rank, 1)
 
+    def test_bm25_subclasses_are_custom_and_not_silently_replaced(self):
+        class InstrumentedBM25(BM25Retriever):
+            def __init__(self):
+                super().__init__()
+                self.retrieve_calls = 0
+
+            def evaluation_configuration(self):
+                return {"implementation": "instrumented-bm25-v1"}
+
+            def retrieve(self, course, query, *, limit=4, activity_id=None):
+                self.retrieve_calls += 1
+                return super().retrieve(
+                    course, query, limit=limit, activity_id=activity_id
+                )
+
+        course = make_course(("A",))
+        retriever = InstrumentedBM25()
+        result = evaluate_retriever_detailed(
+            retriever, course, (make_case("q", "A", ("A",)),), cutoffs=(1,)
+        )
+
+        self.assertEqual(retriever.retrieve_calls, 1)
+        self.assertEqual(result.retriever_configuration["algorithm"], "custom")
+        self.assertTrue(
+            str(result.retriever_configuration["retriever_type"]).endswith(
+                ".InstrumentedBM25"
+            )
+        )
+        self.assertEqual(
+            result.retriever_configuration["parameters"],
+            {"implementation": "instrumented-bm25-v1"},
+        )
+
+        language_case = make_case("q-en", "A", ("A",), query_language="en")
+        with self.assertRaisesRegex(ValueError, "requires BM25Retriever exactly"):
+            evaluate_retriever_detailed(retriever, course, (language_case,), cutoffs=(1,))
+        self.assertEqual(retriever.retrieve_calls, 1)
+
     def test_bm25_default_query_language_is_preserved(self):
         course = make_course(("A",))
         result = evaluate_retriever_detailed(
