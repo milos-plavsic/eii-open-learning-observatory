@@ -565,9 +565,7 @@ class RetrievalBenchmarkTests(unittest.TestCase):
 
             def retrieve(self, course, query, *, limit=4, activity_id=None):
                 self.retrieve_calls += 1
-                return super().retrieve(
-                    course, query, limit=limit, activity_id=activity_id
-                )
+                return super().retrieve(course, query, limit=limit, activity_id=activity_id)
 
         course = make_course(("A",))
         retriever = InstrumentedBM25()
@@ -579,9 +577,7 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         self.assertIsNone(result.per_query[0].query_plan)
         self.assertEqual(result.retriever_configuration["algorithm"], "custom")
         self.assertTrue(
-            str(result.retriever_configuration["retriever_type"]).endswith(
-                ".InstrumentedBM25"
-            )
+            str(result.retriever_configuration["retriever_type"]).endswith(".InstrumentedBM25")
         )
         self.assertEqual(
             result.retriever_configuration["parameters"],
