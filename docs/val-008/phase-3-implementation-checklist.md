@@ -25,7 +25,7 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Derive a canonical stratum-membership signature for each cluster and resample whole clusters only within identical signature groups.
 - [ ] Apply one cluster multiplicity to all queries in that cluster, across every represented stratum and both evaluation arms.
 - [ ] Reject or mark confirmatory inference unavailable when a membership-signature group has fewer than two independent clusters; never split the cluster to bypass this gate.
-- [ ] Fail closed or return an explicit non-estimable result for a stratum with fewer than two resampling clusters.
+- [ ] Fail closed or return an explicit non-estimable result for a membership-signature group with fewer than two independently sampled clusters.
 - [ ] Report cluster counts, cluster-size distribution and small-cluster-count warnings.
 - [ ] Do not silently substitute query bootstrap for unavailable cluster bootstrap.
 
@@ -51,7 +51,7 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Add deterministic enumeration fixtures for known bootstrap distributions.
 - [ ] Add property-based tests for interval bounds, pairing, row-order invariance and cluster integrity.
 - [ ] Run a simulation study for coverage and interval width under independent and clustered data.
-- [ ] Include unequal cluster sizes, imbalanced strata, few clusters and low-performance cases.
+- [ ] Include unequal cluster sizes, imbalanced strata, few clusters, cross-stratum clusters and low-performance cases.
 - [ ] Record simulation configuration, seeds and outputs.
 
 ## E. Reporting and governance
@@ -74,8 +74,11 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Exclude learner records, grades, submissions, identifiers, private communications and other personal data.
 - [ ] Define subject, level, language and course inclusion criteria before collection.
 - [ ] Snapshot course materials and record release IDs, hashes, language, licence/permission and collection date.
+- [ ] Define an eligible information-need-cluster frame within selected course/strata before system evaluation.
+- [ ] Select eligible query clusters using a documented probability procedure where feasible; record selection probabilities, non-response/replacement and frame sizes.
+- [ ] Record when the sample is purposive/convenience and restrict bootstrap claims to model-based stability intervals.
 - [ ] Define query-elicitation sources and prevent use of test queries in system tuning.
-- [ ] Create stable query IDs, strata and dependency cluster IDs.
+- [ ] Create stable query IDs, strata and dependency cluster IDs; keep translations/paraphrases of one information need in the same cluster even when they cross strata.
 - [ ] Define candidate systems and fixed pool depth before assessors see results.
 - [ ] Add a random out-of-pool audit sample to investigate pool incompleteness.
 - [ ] Prepare a collection manifest and review it before any benchmark freeze.
