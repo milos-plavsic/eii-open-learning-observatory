@@ -99,7 +99,7 @@ Use and report these exact conventions:
 - **Raw percentage agreement:** (a + d) / N.
 - **Positive-specific agreement:** 2a / (2a + b + c).
 - **Negative-specific agreement:** 2d / (2d + b + c).
-- **Cohen's kappa:** (P_o - P_e) / (1 - P_e), where P_o = (a + d) / N and P_e is the chance agreement calculated from the two assessors' observed positive and negative marginal proportions.
+- **Cohen's kappa:** (P_o - P_e) / (1 - P_e), where P_o = (a + d) / N and P_e = (pA+ × pB+) + (pA- × pB-); pA+ and pB+ are each assessor's observed positive proportions, and pA- and pB- are their observed negative proportions.
 
 Report the four cell counts, N, each assessor's positive-label prevalence, and all four statistics. If N is zero, or a class-specific agreement denominator is zero, report that statistic as **not estimable (NA)** with the reason; do not silently substitute zero. If P_e = 1, Cohen's kappa is not estimable and must be reported as NA. Do not calculate agreement on adjudicated labels.
 
