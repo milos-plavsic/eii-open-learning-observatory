@@ -18,11 +18,13 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 ## B. Query and cluster resampling
 
 - [ ] Implement query-level paired bootstrap for independent queries.
-- [ ] Implement stratified cluster bootstrap using the existing stratum and cluster_id metadata.
+- [ ] Implement stratified cluster bootstrap using whole cluster-membership-signature groups; clusters may span query strata.
 - [ ] Treat a missing cluster_id as query_id singleton only when no declared dependency grouping exists.
 - [ ] Preserve cluster membership and repeated cluster draws; never deduplicate bootstrap samples.
 - [ ] Preserve fixed original stratum weights.
-- [ ] Reject a cluster assigned to multiple strata.
+- [ ] Derive a canonical stratum-membership signature for each cluster and resample whole clusters only within identical signature groups.
+- [ ] Apply one cluster multiplicity to all queries in that cluster, across every represented stratum and both evaluation arms.
+- [ ] Reject or mark confirmatory inference unavailable when a membership-signature group has fewer than two independent clusters; never split the cluster to bypass this gate.
 - [ ] Fail closed or return an explicit non-estimable result for a stratum with fewer than two resampling clusters.
 - [ ] Report cluster counts, cluster-size distribution and small-cluster-count warnings.
 - [ ] Do not silently substitute query bootstrap for unavailable cluster bootstrap.
@@ -42,7 +44,8 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 ## D. Reproducibility and robustness
 
 - [ ] Pin the RNG algorithm identity (python-mt19937-random53-randbelow-v1) and record runtime details.
-- [ ] Use a custom unbiased randbelow helper over Python Random.random() 53-bit values; do not rely on randrange/sample/choice internals.
+- [ ] Use a custom unbiased randbelow helper over Python Random.random() 53-bit values, with limit=(2^53 // n)*n and strict acceptance u < limit; reject u >= limit.
+- [ ] Add boundary tests for u=limit-1, u=limit and u=2^53-1.
 - [ ] Prove same-seed reproducibility on all supported Python versions.
 - [ ] Prove the source evaluation objects are not mutated.
 - [ ] Add deterministic enumeration fixtures for known bootstrap distributions.
@@ -54,7 +57,9 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 ## E. Reporting and governance
 
 - [ ] Add a report format containing point estimates, lower/upper limits, paired deltas, sample sizes and provenance.
-- [ ] Clearly distinguish query-level sampling uncertainty from course-population inference.
+- [ ] Clearly distinguish the exact finite-benchmark score from conditional superpopulation sampling uncertainty.
+- [ ] Record the eligible query-cluster frame, selection procedure and exchangeability/probability-sampling assumptions; label purposive-sample intervals as model-based stability analysis.
+- [ ] Record whether fixed stratum weights are observed benchmark shares or independently sourced, preregistered target-population shares.
 - [ ] Fail closed when any evaluated top-k item is unjudged.
 - [ ] Distinguish judged-negative from unjudged in the qrels model.
 - [ ] Label Recall@k and nDCG@k as qrels-relative unless the full course collection is exhaustively judged for each query.
