@@ -88,6 +88,23 @@ A missing judgment is never converted to non-relevant. Production qrels are not 
 
 ## 7. Agreement and adjudication
 
+Before adjudication, calculate agreement from the two original independent binary judgments, before any adjudicated labels are substituted. Let:
+- **a** = number of pairs both assessors label relevant (1,1);
+- **d** = number of pairs both assessors label not relevant (0,0);
+- **b** = number of pairs assessor A labels relevant and assessor B labels not relevant (1,0);
+- **c** = number of pairs assessor A labels not relevant and assessor B labels relevant (0,1);
+- **N** = a + b + c + d, the number of pairs with two complete, comparable judgments.
+
+Use and report these exact conventions:
+- **Raw percentage agreement:** (a + d) / N.
+- **Positive-specific agreement:** 2a / (2a + b + c).
+- **Negative-specific agreement:** 2d / (2d + b + c).
+- **Cohen's kappa:** (P_o - P_e) / (1 - P_e), where P_o = (a + d) / N and P_e is the chance agreement calculated from the two assessors' observed positive and negative marginal proportions.
+
+Report the four cell counts, N, each assessor's positive-label prevalence, and all four statistics. If N is zero, or a class-specific agreement denominator is zero, report that statistic as **not estimable (NA)** with the reason; do not silently substitute zero. If P_e = 1, Cohen's kappa is not estimable and must be reported as NA. Do not calculate agreement on adjudicated labels.
+
+For confidence intervals or uncertainty estimates, state the method and resampling unit. If query-document pairs are clustered within queries, resample queries (or the appropriate higher-level independent unit), not individual pairs as though they were independent. Report overall results and the prespecified language/subject strata; suppress or flag strata too small for meaningful interpretation.
+
 Before adjudication, report:
 - raw percentage agreement;
 - Cohen's kappa for two complete binary raters;
