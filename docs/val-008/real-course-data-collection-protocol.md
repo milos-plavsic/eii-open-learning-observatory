@@ -99,6 +99,8 @@ Top-20 is a pilot starting point, not a universal optimum. Validate pool depth a
 
 No evaluated system may contribute an untracked post-freeze pool document. If a future system retrieves an unjudged document, the primary benchmark result must flag/fail the affected query until the document is judged under the controlled qrels extension process. Never silently treat unjudged as irrelevant.
 
+Even when all evaluated top-k documents are judged, a pooled qrels file may omit relevant documents that no pool contributor retrieved. Recall@k must then be called qrels-relative (judged-pool-relative) recall. Do not claim corpus-wide recall unless all course blocks are exhaustively judged for each query or a validated incomplete-judgment estimator is reported separately. The out-of-pool audit is evidence about pool completeness, not proof of completeness.
+
 ## 6. Proposed pilot coverage and adequacy
 
 Do not impose a universal query count without a pilot. Determine the final number of queries and clusters from:
