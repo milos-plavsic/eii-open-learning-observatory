@@ -61,20 +61,25 @@ Use a documented mixture of:
 
 Queries may be authored by qualified educators and subject experts. Authentic educator or learner queries may be included only with appropriate consent, de-identification and governance review. Do not use student records or private learner traces for v1.0.
 
-For each query record:
+Before authoring final benchmark queries, construct an **eligible information-need-cluster frame** for each selected course and declared stratum. A frame unit is the underlying learning information need, not a language rendering or a paraphrase. Record the frame definition, frame size, inclusion/exclusion rules and source of candidate needs. Where feasible, select cluster IDs using a documented random sample within the predeclared strata before writing query variants. This creates a defensible design-based sampling target conditional on the selected course(s).
+
+For each selected information-need cluster, generate one or more query observations. Record:
 - stable query_id;
 - source course/release;
 - query language and target content language;
 - subject and query-type stratum;
-- cluster_id for shared learning objective, lesson, source authoring template or paraphrase family;
+- cluster_id for the shared underlying information need;
 - query origin and author role;
 - intended information need;
 - any translation/adaptation provenance;
+- selection frame ID, selection probability or sampling method;
 - whether the query was used for development, calibration or final evaluation.
 
-Keep development and calibration queries separate from final evaluation queries. Once a query is included in the final benchmark, it must not be used to repeatedly tune the retriever or glossary. Any contamination must be disclosed and may require replacing the affected query before freeze.
+The same cluster_id must be retained across translations, paraphrases and query types that express the same underlying information need, even when those observations belong to different strata. Do not split a cluster merely to fit a stratum. The statistical procedure groups clusters by their stratum-membership signature and resamples each complete cluster as a unit.
 
-Translation is not evidence of independent information needs. Related translations, paraphrases and variants should share a cluster where appropriate.
+Keep development and calibration clusters separate from final evaluation clusters. Once a cluster is included in the final benchmark, its queries must not be used to repeatedly tune the retriever or glossary. Any contamination must be disclosed and may require replacing the affected cluster before freeze.
+
+If the eligible frame cannot be enumerated or clusters are selected purposively/conveniently, record that fact. The resulting bootstrap interval is then model-based and conditional on an exchangeability assumption; it is not design-based evidence that the selected queries represent a wider population.
 
 ## 5. Candidate-document pool construction
 
@@ -112,7 +117,9 @@ Do not impose a universal query count without a pilot. Determine the final numbe
 
 Report the number of queries and independent clusters separately. A large query count derived from only a few learning objectives is not a large independent sample.
 
-For the pilot, inspect query counts, cluster-size distribution and coverage by course, language, subject and query type. Use the pilot to estimate workload and interval precision; do not use its results as confirmatory evidence if it influenced benchmark design or system tuning.
+For the pilot, inspect query counts, cluster-size distribution, cluster stratum-membership signatures and coverage by course, language, subject and query type. Confirm that each membership-signature group has enough independently selected clusters for the planned cluster bootstrap. Use the pilot to estimate workload and interval precision; do not use its results as confirmatory evidence if it influenced benchmark design or system tuning.
+
+The benchmark's default fixed stratum weights are the observed query shares in the frozen selected-course sample. If the intended estimand requires external target-population weights, the eligible frame must provide defensible population counts/shares and those weights must be preregistered before evaluation. Do not describe sample-share weights as population weights.
 
 ## 7. Immutable collection manifest
 
