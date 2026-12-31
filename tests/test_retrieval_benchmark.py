@@ -24,9 +24,7 @@ class SyntheticRetriever:
     ) -> None:
         self.rankings = rankings
         self.configuration = (
-            {"implementation": "synthetic-fixture-v1"}
-            if configuration is None
-            else configuration
+            {"implementation": "synthetic-fixture-v1"} if configuration is None else configuration
         )
 
     def evaluation_configuration(self) -> dict[str, object]:
@@ -189,9 +187,7 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(per_query_mrr_delta, comparison.aggregate_delta.mean_reciprocal_rank)
         self.assertIsNone(by_id["control"].glossary_expansion_fired_control)
         self.assertTrue(
-            str(control.retriever_configuration["retriever_type"]).endswith(
-                ".SyntheticRetriever"
-            )
+            str(control.retriever_configuration["retriever_type"]).endswith(".SyntheticRetriever")
         )
 
     def test_mrr_ndcg_and_rank_movement_changes_are_metric_specific(self):
