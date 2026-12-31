@@ -46,7 +46,7 @@ For every assessor, record:
 - declared conflicts and mitigation;
 - protocol version.
 
-At least one assessor for a pair must be competent in the language of the query and the content language. For cross-language pairs, ensure the assessors can evaluate the relationship between those languages; do not rely only on machine translation.
+Each of the two assessors must individually be competent to judge the query and document in the relevant language(s), including cross-language relationships. If no two suitably competent assessors are available, mark the pair out of scope or recruit qualified language support; do not let one assessor rely on a machine translation that the other assessor did not use. Machine translation may be supplied as a consistent aid only if the protocol records it and both assessors can independently verify the source-language meaning.
 
 Use a third adjudicator for disagreements. The adjudicator should have appropriate subject/language competence and should not be the developer of the system being evaluated.
 
