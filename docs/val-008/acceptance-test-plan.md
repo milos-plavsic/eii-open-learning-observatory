@@ -96,22 +96,13 @@ Sorted distribution: [-0.50, 0, 0, +0.50]. With the type-7 quantile convention, 
 
 ## Required simulation study
 
-Use a separately seeded outer simulation loop. Report empirical coverage of nominal 95% intervals, mean interval width and bias for:
-- independent query effects;
-- positive intra-cluster correlation;
-- unequal cluster sizes;
-- language/subject strata with unequal sample shares;
-- very small cluster counts;
-- clusters spanning language and query-type strata, grouped by membership signature;
-- unequal query counts within clusters that share a membership signature;
-- near-zero and high retrieval-performance distributions;
-- identical and strongly correlated control/treatment arms.
+Execute exactly scenarios S01-S24 defined in §3.1 of phase-3-statistical-spec.md. Do not expand them into a Cartesian product and do not silently omit a scenario. The matrix has 24 scenarios: S01-S08 cover cluster counts 2/3/5/10/15/20/30/50 at ICC 0.00; S09-S16 cover the same counts at ICC 0.30; S17-S24 cover high-ICC, high-imbalance, crossed-stratum, query-count, treatment-effect, near-boundary and paired-arm-dependence stress cases.
 
-Use the preregistered scenario matrix in the statistical specification: cluster counts 2, 3, 5, 10, 15, 20, 30 and 50; 1/2/4 signature-group and crossed-stratum structures; observed-scale ICC targets 0.00/0.10/0.30/0.60; equal/moderately imbalanced/highly imbalanced cluster sizes; query counts 1–2/3–5/6–10; balanced and approximately 4:1 imbalanced strata; control levels 0.05/0.50/0.95; identical/strongly correlated/moderately correlated paired arms; and treatment effects 0.00/+0.02/+0.05. Document the bounded joint generator equations, parameter calibration, boundary handling and achieved ICC. Run at least 10,000 outer datasets per scenario; derive deterministic scenario/repetition seeds from a recorded master seed and canonical scenario ID, and keep outer and inner bootstrap random streams separate. Report coverage numerator/denominator, 95% Wilson interval, MCSE, bias, mean interval width, achieved ICC, generator/configuration versions, runtime, commit and output hashes.
+Use the exact logistic-normal paired generator, Gauss-Hermite calibration, cluster/query allocation rules, scenario parameters, Python 3.12.x + NumPy 2.2.6 PCG64DXSM raw-word/Box-Muller implementation, master seed and SHA-256 stream derivation in §3.1. Run 10,000 outer datasets per scenario and 10,000 inner bootstrap replicates per outer dataset. Extend only a failing/inconclusive scenario to 50,000 outer datasets using the same stream derivation and subsequent replication indices. The maximum is 1,200,000 outer datasets; deterministic partitioning is allowed, but lowering the replication counts is not.
 
-A scenario passes only when empirical nominal-95% coverage is within [0.93, 0.97] inclusive and its entire two-sided 95% Wilson score interval also lies inside [0.93, 0.97]. Otherwise extend that scenario to 50,000 datasets using the preregistered seed continuation and apply the same rule once. A scenario still failing or inconclusive at 50,000 is not validated and remains restricted. Do not average scenarios to hide failures or tune against the final benchmark corpus.
+For each scenario report coverage numerator/denominator, empirical coverage, two-sided 95% Wilson interval, MCSE, bias, mean interval width, achieved ICC, achieved bounded-scale arm correlation, calibration residuals, realized cluster-size/query allocation, generator and RNG versions, seed derivation, runtime, code commit and output hashes. A scenario passes only when empirical coverage and the entire Wilson interval lie within [0.93, 0.97]. If it does not pass or is inconclusive, extend it once to 50,000; if it still does not pass, retain the scenario's restriction. Never aggregate across scenarios to conceal a failure.
 
-| CI-48 | Preregistered simulation reproducibility and coverage | Scenario matrix, generator, seeds and acceptance rule are frozen; rerun from a clean environment | Scenario-level outputs reproduce; each regime is independently classified using the specified Wilson-interval rule; failed/inconclusive regimes remain restricted |
+| CI-48 | Preregistered 24-scenario simulation reproducibility and coverage | Freeze the 24 scenario definitions, logistic-normal DGP, quadrature calibration, allocation rules, pinned RNG/seed derivation and coverage rule; rerun from a clean environment | All 24 scenarios execute with 10,000 outer × 10,000 inner replicates (or the specified 50,000 outer extension); per-replication outputs and aggregate hashes reproduce; each scenario is independently classified by the Wilson rule; failed/inconclusive regimes remain restricted |
 
 ## Integration acceptance
 
