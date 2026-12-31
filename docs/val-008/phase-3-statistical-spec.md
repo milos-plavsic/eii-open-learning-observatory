@@ -95,7 +95,31 @@ A membership-signature group containing fewer than two independently sampled clu
 
 These are operational guardrails, not universal mathematical cutoffs. The implementation must expose the tier and reason in machine-readable output and human-readable reports. It must never upgrade a group solely because the number of bootstrap replicates is large.
 
-The simulation study must evaluate signature-group sizes at 2, 3, 5, 10, 15, 20, 30 and 50 clusters where feasible, with unequal cluster sizes, crossed strata and unequal query counts per cluster. For each regime report nominal 95% interval coverage, Monte Carlo standard error, bias and mean interval width. A regime is eligible for confirmatory use only when empirical coverage is within the preregistered tolerance of 93%–97% and its Monte Carlo uncertainty is small enough to distinguish a material failure from simulation noise. If it fails, retain the warning/restriction for that regime; do not tune against the final benchmark corpus. The final simulation report must justify any changed threshold.
+#### Preregistered simulation design and decision rule
+
+The simulation plan is a validation design, not a tuning exercise. Freeze this matrix, the generator implementation, master seed and analysis code before inspecting any final VAL-008 benchmark outcomes. The final benchmark corpus and its observed treatment effects must not be used to choose data-generating parameters, thresholds or bootstrap variants.
+
+**Core scenario matrix.** Evaluate each feasible combination below. If a combination is structurally impossible (for example, a requested signature group cannot contain the specified number of distinct clusters), record it as not applicable with a reason rather than silently omitting it.
+
+| Dimension | Required levels |
+|---|---|
+| Independent clusters per membership-signature group | 2, 3, 5, 10, 15, 20, 30, 50 |
+| Number of signature groups / crossed-stratum structure | 1; 2 with disjoint signatures; 2 with clusters spanning two query strata; 4 with crossed language × query-type memberships |
+| Within-cluster dependence (observed-scale target ICC) | 0.00, 0.10, 0.30, 0.60 |
+| Cluster-size pattern | equal; moderate imbalance (coefficient of variation approximately 0.5); high imbalance (coefficient of variation approximately 1.0), with the realized size distribution reported |
+| Query count per cluster | 1–2; 3–5; 6–10, allocated before outcome generation and reported by signature |
+| Stratum composition | balanced; imbalanced (largest-to-smallest query share approximately 4:1) |
+| Control metric level | low (0.05); middle (0.50); high (0.95) |
+| Paired arm dependence | identical arms; strongly correlated paired outcomes; moderate paired correlation |
+| Treatment effect on the metric scale | 0.00; +0.02; +0.05, truncated only by the metric's valid [0,1] bounds |
+
+Use a documented bounded-outcome generator with shared cluster effects and paired query-level innovations so dependence within clusters and correlation between arms are represented. Calibrate generator parameters to the **observed-scale** ICC targets above; report achieved ICC and Monte Carlo error of that calibration. Generate the control and treatment outcomes jointly, not as independent arms. State the exact generator equations, parameterization, truncation/boundary handling and calibration procedure in the simulation report before running the final study. Include stress scenarios for near-zero/high performance, unequal cluster sizes, rare signature groups, and cross-stratum clusters with unbalanced query counts. Do not claim that the matrix exhausts all possible real-world dependence structures.
+
+**Replications and random streams.** Run at least 10,000 independent outer datasets per scenario for the final validation study. Use a fixed, recorded master seed and derive a deterministic scenario/repetition seed from the master seed plus the canonical scenario ID and repetition index (for example, SHA-256 over a versioned, unambiguous serialization). Separate the outer data-generation stream from the inner bootstrap stream. Record generator version, bootstrap algorithm ID, scenario ID, seed derivation version, all configuration values, software/runtime versions, code commit and output hashes. Publish the per-scenario coverage numerator/denominator, mean width, bias, achieved ICC and Monte Carlo standard error. A changed generator or scenario definition creates a new simulation-plan version and requires a rerun; do not compare selectively chosen scenarios.
+
+**Coverage acceptance rule.** For each scenario used to support confirmatory inference, calculate a two-sided 95% Wilson score interval for the empirical coverage proportion. A scenario passes only if (a) its observed coverage is between 0.93 and 0.97 inclusive and (b) the entire Wilson interval lies inside [0.93, 0.97]. If either condition fails, or the Wilson interval overlaps either tolerance boundary, increase that scenario to 50,000 outer datasets using the preregistered continuation of its seed sequence. Recalculate the interval once at that fixed maximum. If it still does not meet both conditions, classify that scenario as **not validated** and retain the relevant cluster-size/dependence regime restriction. Do not average passing and failing scenarios into a single coverage score, and do not use a favorable aggregate to override a failed regime. Report MCSE; at p=0.95 and 10,000 replications its approximate value is 0.218 percentage points. Report bias and mean interval width as mandatory diagnostics; neither can override a coverage failure. Any post hoc change to the matrix, generator or acceptance rule must be labeled exploratory and cannot establish confirmatory eligibility.
+
+The cluster-count tiers remain operational warnings, not universal statistical laws. Confirmatory eligibility is specific to the simulated regime that passed and to the stated sampling assumptions; interpolation to an untested regime must be justified and otherwise remains restricted.
 
 ### 3.2 Replications and interval
 
