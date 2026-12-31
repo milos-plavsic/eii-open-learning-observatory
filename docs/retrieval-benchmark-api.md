@@ -50,9 +50,16 @@ MRR is measured through the configured max_depth; it is therefore an
 MRR@max_depth result. Aggregate values are macro-averages over benchmark queries.
 
 For mixed-language cases, query_language is applied through isolated
-BM25Retriever instances. A shared retriever is not mutated between cases.
-Other retriever implementations must omit per-query language overrides until
-they provide an equivalent language-aware interface.
+instances of the exact built-in BM25Retriever class. A shared retriever is not
+mutated between cases.
+
+BM25Retriever subclasses are treated as custom retrievers, not as the built-in
+implementation. They must implement evaluation_configuration() so subclass-
+specific behaviour is represented in provenance. Per-query query_language
+overrides are currently supported only by the exact built-in BM25Retriever;
+subclasses and other retriever implementations must omit these overrides until
+they provide an equivalent language-aware interface. This prevents a subclass
+from being silently replaced by a base BM25Retriever during evaluation.
 
 ## Paired comparisons
 
