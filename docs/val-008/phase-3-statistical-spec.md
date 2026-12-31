@@ -149,6 +149,26 @@ For larger collections where exhaustive judgments are infeasible, any incomplete
 
 Pooling can bias evaluation toward systems that contributed documents to the pool. See the NIST/SIGIR work on incomplete and biased judgments in the references.
 
+### Explicit qrels representation and backward compatibility
+
+The current RetrievalFixture stores expected_block_ids but does not distinguish a judged-negative block from an unjudged block. That is insufficient for pooled real-course qrels. Phase 3 must add an explicit immutable judgment record, for example:
+
+- query_id and course_release_id;
+- judged_block_ids: all blocks that received an explicit human relevance decision;
+- relevant_block_ids: the judged subset assigned relevance 1;
+- qrels_version and qrels_hash;
+- completeness: exhaustive_for_course or pooled;
+- optional provenance reference to the assessor/adjudication record, without exposing assessor identity in public output.
+
+Enforce relevant_block_ids as a subset of judged_block_ids. A block absent from judged_block_ids is unknown, not relevance 0. A block in judged_block_ids but absent from relevant_block_ids is an explicit judged-negative.
+
+For backward compatibility, the existing expected_block_ids path may retain its current complete-judgment semantics for legacy fixtures and callers. However, a frozen VAL-008 v1.0 manifest must require explicit qrels status; official benchmark mode must reject cases that provide only expected_block_ids. Do not reinterpret legacy callers silently.
+
+The detailed query evidence must preserve judged_block_ids and qrels completeness. Evaluation must reject any unjudged block appearing in a requested top-k. Strict paired comparison must require identical qrels version/hash and judged/relevant sets in both arms.
+
+When completeness is pooled rather than exhaustive, Recall@k and nDCG@k must be explicitly named qrels-relative/judged-pool-relative. They are not corpus-wide metrics. Only exhaustive judgments of the course collection for that query permit an unqualified corpus-wide recall claim.
+
+
 ## 6. API and data-model proposal
 
 Add a dedicated module, preferably src/eii/retrieval_benchmark_statistics.py, without bloating the existing evaluator.
