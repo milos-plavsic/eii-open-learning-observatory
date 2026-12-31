@@ -20,11 +20,17 @@ Out of scope:
 
 ### 2.1 Primary estimand
 
-For each metric, estimate the macro-average over the frozen benchmark query population. For a paired experiment, the primary comparison is the mean per-query treatment-minus-control difference:
+Separate the finite benchmark description from the inferential target.
 
-**delta = mean_i(metric_treatment_i - metric_control_i)**
+**Finite benchmark estimand.** The macro-average over the frozen query set is an exact descriptive quantity. Once rankings and qrels are fixed, this finite-set score and the paired treatment-minus-control difference are observed exactly; a bootstrap interval is not uncertainty about those finite sets.
 
-Both arms must contain exactly the same query IDs and fixed judgments. Pairing is by query ID, never by array position or query text. Existing strict paired-comparison validation remains mandatory.
+**Conditional superpopulation estimand.** A bootstrap interval may be reported only when the protocol defines a hypothetical population of possible information-need clusters generated under the same query-elicitation process, within the same selected course release(s) and declared strata. The estimand is the expected query-weighted metric (or paired treatment-minus-control difference) over repeat draws of such clusters, conditional on the selected course release(s), retrieval configurations and relevance rubric. It does not generalise to unselected courses, all education, all learners, or languages/subjects absent from the sampling frame.
+
+The preferred design is to define an eligible information-need-cluster frame within each fixed course/stratum before system evaluation, select clusters using a documented probability sample, then author query variants within the selected cluster. Cluster IDs represent the independently selected information need; translations, paraphrases and repeated formulations are observations nested within it. Record frame size, selection method, selection probabilities, non-response/replacement and any sampling weights. If query clusters are instead chosen purposively or by convenience without a defensible frame, the bootstrap is model-based and conditional on an exchangeability assumption for the observed clusters. Label the interval as a model-based stability interval; do not imply design-based coverage or population representativeness. If exchangeability is not defensible, report finite-benchmark point estimates without an inferential interval.
+
+For a paired experiment, the paired comparison estimand is the mean per-query treatment-minus-control difference within the stated target. Both arms must contain exactly the same query IDs and fixed judgments. Pairing is by query ID, never by array position or query text. Existing strict paired-comparison validation remains mandatory.
+
+**Stratum weights.** By default, fixed weights are the frozen benchmark's observed query shares within the selected course(s); this makes the target a repeat sample with the same stratum mix. External target-population shares may replace these only when they come from a documented independent frame or external source, are justified for the stated target population, and are preregistered before evaluation. Never choose weights after inspecting retrieval results. Report both observed shares and the weights actually used.
 
 The primary statistical endpoint must be selected and recorded before final labels are unblinded or the benchmark is frozen. Recommended working default for rank-sensitive educational retrieval is binary nDCG@5. Recall@5 and MRR@10 are key secondary metrics. This is a proposal for the protocol owner to approve before freeze, not a claim that these cutoffs are already validated. If the benchmark's operational purpose is candidate coverage rather than early ranking quality, the protocol owner may select Recall@5 instead, but must do so before observing final results.
 
@@ -44,10 +50,11 @@ The resampling unit must represent an independently sampled information need, no
 - If queries share an underlying learning objective, lesson, authoring template, source prompt, or query family, assign a stable cluster_id and resample the entire cluster as one unit.
 - Never split a cluster across bootstrap draws.
 - If a cluster identifier is absent, use query_id as the singleton cluster key.
-- A cluster must belong to one declared stratum. Reject a cluster that spans strata unless a future, explicitly specified multi-membership design is implemented.
+- A cluster may contain queries from multiple strata (for example, Serbian and English translations of the same information need). Never split such a cluster or assign a new independent cluster ID merely to make its queries fit separate strata.
+- Define each cluster's **stratum-membership signature** as the sorted set of distinct query strata represented in that cluster. Clusters with the same signature form a resampling group. A query stratum is a declared joint cell such as language × query type; its definition is fixed before evaluation.
 - IDs must be namespaced by course when results from multiple courses are combined.
 
-The query is the observation; the cluster is the resampling unit when dependence is present. Repeatedly sampled clusters must contribute repeated copies of all their queries. Do not deduplicate bootstrap samples.
+The query is the observation; the entire information-need cluster is the resampling unit when dependence is present. One cluster-level draw/multiplicity applies to all its queries, all represented strata and both experimental arms. Repeatedly sampled clusters must contribute repeated copies of all their queries. Do not deduplicate bootstrap samples.
 
 ### 2.3 Course-level generalisation
 
@@ -62,18 +69,17 @@ If future work samples courses from a defined target population, course must bec
 Use a paired, stratified cluster bootstrap:
 
 1. Validate that the control and treatment evaluations are strictly paired and have identical query identity, text hashes, judgments, release identity, cutoffs, depth and metadata.
-2. Construct sampling strata from the predeclared case stratum. If no stratum is declared, use one explicit all-queries stratum.
-3. Within each stratum, identify the distinct resampling clusters. Preserve the number of clusters originally observed in that stratum.
-4. For each replicate, sample that number of clusters with replacement within each stratum.
-5. Include every query belonging to each selected cluster. A cluster selected twice contributes twice. Preserve the original query-weighted estimand within each stratum.
-6. Calculate control and treatment macro metrics using the exact same sampled query multiplicities.
-7. Calculate the replicate paired difference as treatment minus control.
-8. Combine strata using fixed, predeclared stratum weights equal to their share of the original query population. Do not let random bootstrap composition change the target stratum weights.
-9. Repeat for the configured number of replicates and calculate percentile intervals.
+2. Construct the predeclared joint query strata and compute each cluster's sorted stratum-membership signature.
+3. Group whole clusters by identical membership signature. Each cluster belongs to exactly one such group, even when it contains queries from several strata.
+4. Within each membership-signature group, sample with replacement the same number of whole clusters as originally observed in that group. Do not sample query rows separately within a cluster.
+5. Apply each selected cluster's multiplicity to every query in that cluster, across all represented strata and both treatment arms.
+6. Within each replicate, compute a query-weighted mean separately for each query stratum. Combine those stratum estimates using the fixed weights declared in the estimand section.
+7. Calculate treatment-minus-control from the same sampled cluster multiplicities and fixed stratum weights.
+8. Repeat for the configured number of replicates and calculate percentile intervals.
 
-This preserves pairing, within-cluster dependence and the original stratum composition. It also prevents a large number of correlated paraphrases from being mistaken for the same number of independent observations.
+This is a stratified cluster bootstrap over cluster-membership signatures. It preserves cross-stratum dependence: translated or paraphrased query families move together, while stratum-specific estimates remain defined and fixed stratum weights are applied in every replicate. It does not split a cluster to satisfy a language or query-type stratum.
 
-If a stratum has only one cluster, its within-stratum sampling variance cannot be estimated by the proposed cluster bootstrap. The implementation must fail closed or explicitly mark that stratum's inferential interval unavailable; it must not silently fall back to query-level resampling. A warning should be emitted for small numbers of clusters. Twenty clusters per stratum is a planning heuristic for caution, not a universal mathematical sufficiency threshold. Adequacy must be assessed using the pilot, cluster sizes and interval stability.
+A membership-signature group containing fewer than two independently sampled clusters is non-estimable for a confirmatory cluster-bootstrap interval. Fail closed for the confirmatory interval or explicitly return it as unavailable with the affected signature and stratum counts. Do not split its clusters, silently fall back to query-level resampling, or pretend that repeated copies of a single cluster provide independent information. Report the number of independent clusters per signature and a warning for small group counts. Twenty clusters per signature is a planning heuristic for caution, not a universal mathematical sufficiency threshold. Adequacy must be assessed from the sampling frame, cluster sizes and simulation/pilot work.
 
 ### 3.2 Replications and interval
 
@@ -96,21 +102,22 @@ Bootstrap the per-query metric values already calculated from the stored ranking
 
 ### 3.4 Stratification and weighting
 
-Strata must be declared before final evaluation, for example language, subject area or query type. Do not create strata after looking at results.
+Strata must be declared before final evaluation, for example the joint cell language × query type. Do not create strata after looking at results. Query clusters may span these strata.
 
 For each replicate:
-- sample clusters within each stratum;
-- preserve the number of original clusters sampled in that stratum;
-- calculate a query-weighted mean within each stratum, retaining all queries of each sampled cluster;
-- combine stratum estimates using fixed original query-share weights.
+- group whole clusters by their sorted stratum-membership signature;
+- sample clusters with replacement within each signature group, retaining the original number of clusters in that group;
+- carry every selected cluster's queries to all their represented strata with one shared multiplicity;
+- calculate a query-weighted mean within each stratum;
+- combine stratum estimates using the fixed weights from the declared estimand.
 
-Reports must include the query and cluster counts, cluster-size distribution and fixed stratum weights. If cluster sizes are highly unequal, provide a sensitivity analysis using equal-cluster weighting and explain that it answers a different estimand.
+Fixed weights default to the observed benchmark query shares, not random replicate shares. If external target-population weights are available, record their source and preregister them before evaluation. Reports must include query and cluster counts by stratum and membership signature, cluster-size distribution, observed stratum shares, and the weights actually applied. If a membership-signature group has fewer than two independently sampled clusters, the confirmatory interval is unavailable unless the sampling design identifies those units as certainty units and the inference procedure is adjusted explicitly.
 
 ### 3.5 Random-number reproducibility
 
-Use Python's standard-library random.Random with an explicitly versioned helper that derives unbiased integer indices only from the documented 53-bit random() stream. Do not call randrange, sample or choice, whose internal selection algorithms are not part of this protocol. The helper should convert random() to an integer in [0, 2^53), reject values above the largest multiple of the requested range, and then take the remainder. Name this algorithm python-mt19937-random53-randbelow-v1. Sort strata and cluster identifiers canonically before drawing so input row order cannot change the stream.
+Use Python's standard-library random.Random with an explicitly versioned helper that derives unbiased integer indices only from the documented 53-bit random() stream. Let N = 2^53 and require 1 <= n <= N for a requested range size n. Compute limit = (N // n) * n. For each draw set u = floor(random() * N), so 0 <= u < N. Accept only when **u < limit**, returning u % n. Reject and draw again when **u >= limit**; in particular, u == limit must be rejected (unless limit == N, when that value is impossible). This strict inequality is required to avoid modulo bias. Do not call randrange, sample or choice, whose internal selection algorithms are not part of this protocol. Name this algorithm python-mt19937-random53-randbelow-v1. Sort membership signatures, strata and cluster identifiers canonically before drawing so input row order cannot change the stream.
 
-Require a non-negative integer seed. Record the RNG algorithm identifier, seed, Python implementation and version. Golden-vector tests must prove the same draws on CPython 3.11 through 3.14. A different RNG or sampling algorithm requires a new algorithm identifier and manifest compatibility version.
+Require a non-negative integer seed. Record the RNG algorithm identifier, seed, Python implementation and version. Golden-vector tests must prove the same draws on CPython 3.11 through 3.14. Boundary tests must force u = limit - 1 (accept), u = limit (reject), and u = N - 1 (reject whenever limit < N). A different RNG or sampling algorithm requires a new algorithm identifier and manifest compatibility version.
 
 Avoid a new mandatory runtime dependency solely for bootstrap sampling. If an optional numerical library is proposed, justify its bit-stream stability, pin it in the evaluation environment, and preserve a standard-library-compatible report reader.
 
@@ -216,7 +223,7 @@ Use known data-generating processes and repeated outer simulations. Report empir
 
 ## 8. Limitations to state in every report
 
-Bootstrap intervals quantify sampling uncertainty under the specified resampling design. They do not account for:
+The finite frozen benchmark scores are exact descriptions of the frozen set. A superpopulation bootstrap interval is conditional on the stated selected courses, query-cluster frame, exchangeability/probability-sampling assumptions and fixed weights. If queries were selected purposively without a defensible frame, label the interval as model-based stability analysis, not design-based population inference. Bootstrap intervals do not account for:
 - incorrect or incomplete relevance labels;
 - assessor disagreement unless a separate label-uncertainty model is added;
 - course selection bias;
