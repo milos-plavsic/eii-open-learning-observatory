@@ -31,7 +31,10 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Freeze variant-generation/allocation rules before outcome inspection; record excluded variants and cluster-by-stratum query counts.
 - [ ] Report any equal-information-need-weighted sensitivity analysis separately from the primary query-weighted result.
 - [ ] Emit machine-readable adequacy tiers for every membership-signature group: 1 non-estimable; 2–9 exploratory only; 10–19 restricted unless simulation-validated; 20+ eligible for consideration but not automatically adequate.
-- [ ] Validate small-group tiers against preregistered simulations at 2, 3, 5, 10, 15, 20, 30 and 50 clusters where feasible; report coverage, Monte Carlo SE, bias and interval width.
+- [ ] Freeze the simulation scenario matrix, bounded joint data-generating equations, observed-scale ICC calibration, cluster-size/query-count/stratum regimes and stress cases before inspecting final benchmark outcomes.
+- [ ] Run at least 10,000 outer datasets per scenario with deterministic scenario/repetition seeds derived from a recorded master seed; separate outer data-generation and inner bootstrap random streams.
+- [ ] Apply the per-scenario 95% Wilson coverage rule: observed coverage and the entire Wilson interval must lie within 93%–97%; extend inconclusive/failing scenarios to 50,000 using the preregistered seed continuation, then retain restrictions if still not validated.
+- [ ] Report coverage numerator/denominator, Wilson interval, Monte Carlo SE, bias, mean interval width, achieved ICC, configuration/version metadata, commit and output hashes; never aggregate away a failing regime.
 - [ ] Permit confirmatory use only for simulated regimes meeting the preregistered 93%–97% empirical coverage tolerance with adequate Monte Carlo precision; retain restrictions where coverage fails.
 - [ ] Do not silently substitute query bootstrap for unavailable cluster bootstrap.
 
