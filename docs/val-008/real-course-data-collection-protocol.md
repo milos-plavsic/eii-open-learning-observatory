@@ -27,6 +27,25 @@ Use educational course material only. Do not infer permission to redistribute fr
 
 Maintain a source register. A course cannot enter the frozen set until rights and privacy review are recorded.
 
+### 2.1 Operational data-governance controls
+
+Rights clearance alone is not a complete data-governance approval. Before any course material is downloaded into EII-controlled storage, transformed, labeled or shared with an assessor, create a course-level data-governance record and obtain documented approval from the designated EII data owner and a competent privacy/legal reviewer where required by the applicable law and institutional arrangements.
+
+The record must cover:
+
+1. **Roles and purpose:** identify the data owner, collection lead, authorized processors/assessors, source rights holder, precise research purpose and permitted secondary uses. Determine and document the applicable controller/processor roles rather than assuming that a licence resolves personal-data obligations.
+2. **Lawful authority and rights:** retain the licence or written permission, permitted research/publication uses, attribution requirements, redistribution restrictions, territorial/time limits and any required data-processing or confidentiality agreements. Record the applicable lawful basis for any personal data that cannot be excluded, or exclude the material if that basis is not established. Do not treat public availability as consent or lawful authority.
+3. **Privacy screening and minimization:** inspect source material before ingestion for direct identifiers, indirect identifiers, learner records, grades, submissions, private communications, sensitive disclosures and embedded metadata. Exclude such material by default. If an exceptional inclusion is proposed, require documented necessity, lawful basis, minimization, risk assessment and approval before processing. Conduct and record a DPIA or equivalent screening where applicable.
+4. **Storage and access:** name the approved storage location and hosting jurisdiction; restrict access by least privilege and named roles; use encryption in transit and at rest where supported; protect credentials separately; enable access logging; and prohibit public links or personal-device copies unless explicitly approved. Assess cross-border access and transfers before granting access to assessors or collaborators.
+5. **Assessor and partner controls:** provide only the minimum pseudonymized content required for the task. Require confidentiality and handling instructions, prohibit onward sharing and unapproved local retention, and record each recipient, access period and permitted purpose. A vendor or external service must not receive corpus content without separate written approval, contractual safeguards and a documented necessity assessment. No vendor is a default dependency.
+6. **Retention, deletion and backups:** define retention periods for source snapshots, working copies, derived text, query pools, assessor exports, audit logs and backups before collection. Specify deletion triggers, responsible owner, deletion-verification method and backup expiry. Retain only the minimum provenance needed to demonstrate rights and reproducibility after content deletion.
+7. **Incidents and requests:** document the contact and escalation path for suspected disclosure, unauthorized access, rights-holder complaints, correction/takedown requests and data-subject requests where applicable. Define containment, access suspension, evidence preservation, notification assessment and removal from active datasets.
+8. **Release review:** classify each artifact as private, controlled-access or public. Review course text, query text, labels, rationales, filenames, metadata and logs for personal/confidential information and licence restrictions before publication. Publish hashes or manifests instead of source text when redistribution is not permitted.
+
+The governance record must include approval dates, reviewer identities/roles, unresolved restrictions, retention/deletion dates, storage/access decisions and the exact course-release hash to which approval applies. A material change in source, purpose, recipients, hosting location or publication plan requires renewed review.
+
+**Collection gate:** no material may be ingested or assigned to assessors until rights clearance, privacy screening, storage/access approval and retention/deletion rules are complete. If any required approval is missing or uncertain, quarantine the candidate source and do not use it for VAL-008.
+
 ## 3. Course sampling frame
 
 Select courses purposively to cover the intended use cases, while reporting that the sample is not automatically representative of all education.
