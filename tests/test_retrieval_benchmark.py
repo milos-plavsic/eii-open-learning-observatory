@@ -188,7 +188,11 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         ) / len(comparison.per_query)
         self.assertAlmostEqual(per_query_mrr_delta, comparison.aggregate_delta.mean_reciprocal_rank)
         self.assertIsNone(by_id["control"].glossary_expansion_fired_control)
-        self.assertEqual(control.retriever_configuration["retriever_type"], "SyntheticRetriever")
+        self.assertTrue(
+            str(control.retriever_configuration["retriever_type"]).endswith(
+                ".SyntheticRetriever"
+            )
+        )
 
     def test_mrr_ndcg_and_rank_movement_changes_are_metric_specific(self):
         course = make_course(("A", "B", "X"))
