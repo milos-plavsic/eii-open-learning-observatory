@@ -51,7 +51,7 @@ The query is the observation; the cluster is the resampling unit when dependence
 
 ### 2.3 Course-level generalisation
 
-The initial VAL-008 release should report each course separately and a clearly labeled fixed-course aggregate. If the selected courses are a purposive set, inferential statements are conditional on those selected courses; do not claim that the results generalise to all educational courses.
+The initial VAL-008 release must report each course separately. Do not pool courses into one confirmatory interval unless the course-level estimand and weights have been specified before evaluation. A descriptive pooled result may be included only with its weighting rule stated (query-weighted across the selected courses or equal-course weighted); it must not be presented as evidence of generalisation to all educational courses.
 
 If future work samples courses from a defined target population, course must become the outer resampling unit, with query clusters nested within course. Two courses are not sufficient to estimate stable between-course population variance. The number and selection of courses must be justified before making population-level claims.
 
@@ -108,9 +108,11 @@ Reports must include the query and cluster counts, cluster-size distribution and
 
 ### 3.5 Random-number reproducibility
 
-The implementation must use an explicitly named deterministic generator and record its identifier, seed and runtime version. The same inputs, configuration and supported runtime must produce byte-identical interval outputs. Do not rely on unspecified library defaults.
+Use Python's standard-library random.Random with an explicitly versioned helper that derives unbiased integer indices only from the documented 53-bit random() stream. Do not call randrange, sample or choice, whose internal selection algorithms are not part of this protocol. The helper should convert random() to an integer in [0, 2^53), reject values above the largest multiple of the requested range, and then take the remainder. Name this algorithm python-mt19937-random53-randbelow-v1. Sort strata and cluster identifiers canonically before drawing so input row order cannot change the stream.
 
-Avoid a new mandatory runtime dependency solely for bootstrap sampling. If an optional numerical library is proposed, justify its versioning and bit-stream stability, pin it in the evaluation environment, and preserve a standard-library-compatible report reader.
+Require a non-negative integer seed. Record the RNG algorithm identifier, seed, Python implementation and version. Golden-vector tests must prove the same draws on CPython 3.11 through 3.14. A different RNG or sampling algorithm requires a new algorithm identifier and manifest compatibility version.
+
+Avoid a new mandatory runtime dependency solely for bootstrap sampling. If an optional numerical library is proposed, justify its bit-stream stability, pin it in the evaluation environment, and preserve a standard-library-compatible report reader.
 
 ## 4. Outputs and interpretation
 
@@ -138,10 +140,12 @@ No automatic better/worse label should be emitted when metrics disagree. Report 
 An unjudged document is not a non-relevant document. The primary binary Recall@k and nDCG@k reports require complete judgments for every document appearing in every evaluated top-k ranking. Before final evaluation:
 - pool candidate documents from a predeclared set of systems and configurations;
 - judge the union required by the declared evaluation depth;
-- include a documented audit sample of documents outside the pool to estimate pool incompleteness;
+- include a documented audit sample of documents outside the pool to investigate pool incompleteness;
 - fail closed when any evaluated top-k contains an unjudged document.
 
-For larger collections where exhaustive judgments are infeasible, any incomplete-judgment metric such as bpref or inferred AP must be a separately specified sensitivity analysis, not silently substituted for the primary metrics. The report must state pool construction and coverage limits.
+There is a second, distinct completeness issue: the denominator of Recall@k is the set of all relevant documents for the query. If qrels are based on a pool rather than exhaustive judgments of the entire course collection, the number of known relevant documents may be incomplete even when every evaluated top-k result is judged. In that case, report the metric explicitly as qrels-relative Recall@k (or judged-pool-relative Recall@k); do not describe it as corpus-wide recall. Corpus-wide Recall@k is defensible only when the relevant-document set is exhaustively judged for that query or a separately validated estimation method is used. A random out-of-pool audit can reveal incompleteness but does not prove that the pool is complete.
+
+For larger collections where exhaustive judgments are infeasible, any incomplete-judgment metric such as bpref or inferred AP must be a separately specified sensitivity analysis, not silently substituted for the primary metrics. The report must state pool construction, judgment coverage, and whether recall is qrels-relative or corpus-wide.
 
 Pooling can bias evaluation toward systems that contributed documents to the pool. See the NIST/SIGIR work on incomplete and biased judgments in the references.
 
@@ -154,15 +158,19 @@ Proposed immutable types:
 - MetricConfidenceInterval: metric name, cutoff/depth, control estimate, treatment estimate, paired difference, lower and upper limits, observation and cluster counts;
 - RetrievalBootstrapInference: paired comparison identity, metric intervals, configuration, stratum summary and warnings.
 
+Proposed supporting provenance type:
+- EvaluationProvenance: manifest ID/hash, qrels version/hash, code revision and evaluation protocol version. These values are not all present in the current RetrievalComparison model and must be supplied explicitly or read from a validated frozen manifest. Never fabricate or infer a qrels hash from the per-query labels.
+
 Proposed API:
-bootstrap_retrieval_comparison(comparison, *, configuration) -> RetrievalBootstrapInference
+bootstrap_retrieval_comparison(comparison, *, configuration, provenance) -> RetrievalBootstrapInference
 
 The function must:
-- accept only an already validated RetrievalComparison;
+- revalidate query identity, judgments, metric keys, course release, cutoffs, depth, strata and cluster assignments; a Python type instance alone is not proof that the comparison was constructed by the strict comparison function;
 - validate that per-query metric keys are complete and finite;
 - operate only on immutable per-query metric values;
 - reject invalid seeds, confidence levels, replicate counts and resampling plans;
 - fail on cluster/stratum inconsistencies and non-estimable cluster strata;
+- require explicit EvaluationProvenance for any frozen or publishable report;
 - return serializable immutable result types;
 - not change evaluate_retriever_detailed, compare_retrieval_evaluations or run_glossary_ablation behaviour.
 
