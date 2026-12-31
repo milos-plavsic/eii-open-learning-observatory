@@ -101,7 +101,7 @@ This is a finite validation design for the specified paired, stratified cluster 
 
 **A. Exact bounded data-generating process**
 
-Generate continuous query-level metric outcomes in [0,1] with a paired logistic-normal random-intercept model. For cluster c, query q and arm a in {0,1}:
+The primary continuous-outcome family generates query-level metric values in [0,1] with a paired logistic-normal random-intercept model. For cluster c, query q and arm a in {0,1}:
 
 \[
 Y_{cqa}=\operatorname{logit}^{-1}(\alpha_a+\sigma_c Z_c+\sigma_e U_{cqa})
@@ -118,7 +118,9 @@ Set sigma_e=1. The common cluster intercept creates within-cluster dependence. T
 
 For each trial value of sigma_c, solve alpha_0 by bisection on [-20,20] so that the marginal mean of arm 0 equals its declared control mean, using absolute mean tolerance 1e-12 and at most 200 iterations; then evaluate the observed-scale ICC at that calibrated alpha_0. Solve sigma_c >= 0 by outer bisection on [0,8] so that the ICC equals its target, using absolute ICC tolerance 1e-8 and at most 200 iterations. For target ICC 0.00, set sigma_c=0 exactly and solve alpha_0 once. Define that ICC as Var_Z(E_U[Y|Z]) / Var_(Z,U)(Y). Generate the 64-point Gauss-Hermite nodes and weights with numpy.polynomial.hermite.hermgauss(64), transform Hermite nodes x_i to standard-normal nodes sqrt(2)*x_i and divide Hermite weights by sqrt(pi). Serialize the ordered nodes followed by weights as little-endian float64 and record the SHA-256 hash of those bytes. Use the same node/weight normalization and double-precision arithmetic in every implementation. Use a fixed bisection tolerance of 1e-8 on ICC and a maximum of 200 iterations. If the target cannot be bracketed on sigma_c in [0,8], mark the scenario not estimable and do not substitute another generator. Solve alpha_1 by the same quadrature/bisection procedure to target treatment mean mu_1=mu_0+Delta. All declared means are chosen so that mu_1 is in [0.01,0.99]; no clipping or truncation of generated Y values is permitted. The logistic transform itself supplies the [0,1] bound. Report achieved means, achieved ICC, achieved bounded-scale arm correlation and calibration residuals for every scenario.
 
-This generator validates continuous bounded metric-like outcomes under a shared random-intercept dependence model. It does not validate binary qrels, arbitrary beta distributions, heavy-tailed cluster effects, multiple random-effect levels or every possible retrieval metric distribution. Those remain outside the validated envelope unless added in a separately versioned study.
+**Binary outcome family.** For scenarios explicitly marked binary-logistic, use the same latent linear predictor and set p_cqa=logit^{-1}(alpha_a+sigma_c Z_c+sigma_e U_cqa), then draw Y_cqa as Bernoulli(p_cqa) using an independent outer-DGP uniform V_cqa (Y=1 iff V<p). For this family, calibrate alpha_0 to the declared marginal success probability and sigma_c to the observed binary ICC Var_Z(E_U[p|Z])/[mu(1-mu)], using the same 64-point quadrature and bisection tolerances. Use independent V values for the two arms; the shared E_cq term supplies paired dependence. Calibrate alpha_1 to mu_1 as for the continuous family. Consume V_cq0 then V_cq1 after the four normal variates for each query. Report achieved marginal means, binary ICC and bounded-scale arm correlation. S23 and S24 use this binary family; all other scenarios use the continuous family.
+
+These two families validate continuous bounded metric-like outcomes and binary query-level metrics under the stated shared random-intercept model. They do not validate arbitrary beta distributions, heavy-tailed cluster effects, multiple random-effect levels or every possible retrieval metric distribution. Those remain outside the validated envelope unless added in a separately versioned study.
 
 **B. Fixed cluster-size and query-allocation rules**
 
@@ -137,28 +139,28 @@ For a one-stratum signature, all queries belong to stratum A. For two disjoint s
 
 Run exactly the following 24 scenarios. The first 16 form the core size-by-dependence grid. The final eight are targeted stress cases; they deliberately test selected interactions rather than the unrestricted Cartesian product of every factor.
 
-| IDs | n clusters per signature group | Target ICC | Cluster/query pattern | Signature / strata | Control mean | rho_p | Treatment effect Delta |
-|---|---:|---:|---|---|---:|---:|---:|
-| S01-S08 | 2, 3, 5, 10, 15, 20, 30, 50 respectively | 0.00 | equal-4 | one signature, one stratum | 0.50 | 0.75 | 0.00 |
-| S09-S16 | 2, 3, 5, 10, 15, 20, 30, 50 respectively | 0.30 | equal-4 | one signature, one stratum | 0.50 | 0.75 | 0.00 |
-| S17 | 2 | 0.60 | high | two disjoint signatures; balanced shares | 0.50 | 0.75 | 0.00 |
-| S18 | 5 | 0.60 | high | two disjoint signatures; balanced shares | 0.50 | 0.75 | 0.00 |
-| S19 | 10 | 0.60 | equal-5 | crossed A/B signature; 4:1 shares | 0.50 | 0.75 | 0.00 |
-| S20 | 20 | 0.60 | equal-5 | crossed A/B signature; 4:1 shares | 0.50 | 0.75 | 0.00 |
-| S21 | 5 | 0.10 | moderate | one signature, one stratum | 0.50 | 0.75 | +0.05 |
-| S22 | 20 | 0.10 | exactly 8 queries/cluster | one signature, one stratum | 0.50 | 0.75 | -0.05 |
-| S23 | 10 | 0.30 | equal-4 | one signature, one stratum | 0.05 | 0.25 | 0.00 |
-| S24 | 10 | 0.30 | equal-4 | one signature, one stratum | 0.95 | 0.95 | 0.00 |
+| IDs | Outcome family | n clusters per signature group | Target ICC | Cluster/query pattern | Signature / strata | Control mean | rho_p | Treatment effect Delta |
+|---|---|---:|---:|---|---|---:|---:|---:|
+| S01-S08 | continuous-logit-normal | 2, 3, 5, 10, 15, 20, 30, 50 respectively | 0.00 | equal-4 | one signature, one stratum | 0.50 | 0.75 | 0.00 |
+| S09-S16 | continuous-logit-normal | 2, 3, 5, 10, 15, 20, 30, 50 respectively | 0.30 | equal-4 | one signature, one stratum | 0.50 | 0.75 | 0.00 |
+| S17 | continuous-logit-normal | 2 | 0.60 | high | two disjoint signatures; balanced shares | 0.50 | 0.75 | 0.00 |
+| S18 | continuous-logit-normal | 5 | 0.60 | high | two disjoint signatures; balanced shares | 0.50 | 0.75 | 0.00 |
+| S19 | continuous-logit-normal | 10 | 0.60 | equal-5 | crossed A/B signature; 4:1 shares | 0.50 | 0.75 | 0.00 |
+| S20 | continuous-logit-normal | 20 | 0.60 | equal-5 | crossed A/B signature; 4:1 shares | 0.50 | 0.75 | 0.00 |
+| S21 | continuous-logit-normal | 5 | 0.10 | moderate | one signature, one stratum | 0.50 | 0.75 | +0.05 |
+| S22 | continuous-logit-normal | 20 | 0.10 | exactly 8 queries/cluster | one signature, one stratum | 0.50 | 0.75 | -0.05 |
+| S23 | binary-logistic | 10 | 0.30 | equal-4 | one signature, one stratum | 0.05 | 0.25 | 0.00 |
+| S24 | binary-logistic | 10 | 0.30 | equal-4 | one signature, one stratum | 0.95 | 0.95 | 0.00 |
 
 In S22, exactly eight means eight, not a range. The S17-S20 signature groups each contain n independently generated clusters; where two disjoint groups are specified, the total cluster count is 2n. The 4:1 crossed allocation is constructed at query level while preserving every cluster's shared identity across both strata.
 
-This design covers all eight cluster-count levels at ICC 0 and 0.30, adds high-dependence and crossed/imbalanced stress cases, varies query counts, and includes near-boundary control means, paired-arm dependence and nonzero paired effects. It does not estimate every interaction. Confirmatory interpretation is restricted to the tested scenario and its exact design settings; do not interpolate to untested combinations merely because neighboring cells passed.
+This design covers all eight cluster-count levels at ICC 0 and 0.30, adds high-dependence and crossed/imbalanced stress cases, varies query counts, and includes near-boundary binary control means, paired-arm dependence and nonzero paired effects. It does not estimate every interaction. Confirmatory interpretation is restricted to the tested scenario and its exact design settings; do not interpolate to untested combinations merely because neighboring cells passed.
 
 **D. Replications, random-number generation and stream derivation**
 
 Run 10,000 outer datasets for each of S01-S24 (240,000 total). For each outer dataset, calculate the paired percentile interval using 10,000 inner bootstrap replicates, the existing membership-signature resampling rule and Hyndman-Fan type 7 quantiles. If a scenario requires extension under the rule below, continue that scenario to 50,000 outer datasets (maximum 1,200,000 outer datasets across all 24 scenarios). Do not reduce replicate counts to fit a time budget; partition by scenario and repetition range if parallel execution is needed.
 
-Pin the simulation environment to Python 3.12.10, NumPy 2.2.6 and the ubuntu-24.04 container image. Use NumPy PCG64DXSM only for the outer DGP stream. Do not use default_rng, global random state, SeedSequence.spawn, or implementation-dependent distribution samplers. Obtain raw 64-bit words from PCG64DXSM.random_raw; convert each word to an open-interval 53-bit uniform as u=((word >> 11)+0.5)/2^53. Generate standard normals only with the specified Box-Muller transform, consuming uniforms in pairs: sqrt(-2*ln(u1))*cos(2*pi*u2); discard the paired sine value. For the inner bootstrap stream, use the same production RNG contract as the implementation: Python random.Random initialized as random.Random(seed_int, version=2), MT19937, and the custom unbiased randbelow helper over random() 53-bit values. Draw DGP variables in canonical order: sorted signature groups, sorted cluster IDs, then sorted query IDs, with Z_c followed by E_cq, E_cq0 and E_cq1. Use the same implementation for calibration checks and outcome generation. Pin NumPy, Python patch version, operating-system image and quadrature-node file hash in the run manifest.
+Pin the simulation environment to Python 3.12.10, NumPy 2.2.6 and the ubuntu-24.04 container image. Use NumPy PCG64DXSM only for the outer DGP stream. Do not use default_rng, global random state, SeedSequence.spawn, or implementation-dependent distribution samplers. Obtain raw 64-bit words from PCG64DXSM.random_raw; convert each word to an open-interval 53-bit uniform as u=((word >> 11)+0.5)/2^53. Generate standard normals only with the specified Box-Muller transform, consuming uniforms in pairs: sqrt(-2*ln(u1))*cos(2*pi*u2); discard the paired sine value. For the inner bootstrap stream, use the same production RNG contract as the implementation: Python random.Random initialized as random.Random(seed_int, version=2), MT19937, and the custom unbiased randbelow helper over random() 53-bit values. Draw DGP variables in canonical order: sorted signature groups, sorted cluster IDs, then sorted query IDs, with Z_c followed by E_cq, E_cq0 and E_cq1; for binary-family scenarios, then draw V_cq0 and V_cq1. Use the same implementation for calibration checks and outcome generation. Pin NumPy, Python patch version, operating-system image and quadrature-node file hash in the run manifest.
 
 Use master seed 20261231. For each stream, derive a 128-bit integer seed as the first 16 bytes, interpreted big-endian, of SHA-256 over the UTF-8 bytes of this exact canonical string:
 VAL008-SIM-v1|master=20261231|<scenario_id>|<outer_replication>|<stream_label>
