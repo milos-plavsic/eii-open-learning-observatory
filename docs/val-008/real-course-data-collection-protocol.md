@@ -61,7 +61,7 @@ Use a documented mixture of:
 
 Queries may be authored by qualified educators and subject experts. Authentic educator or learner queries may be included only with appropriate consent, de-identification and governance review. Do not use student records or private learner traces for v1.0.
 
-Before authoring final benchmark queries, construct an **eligible information-need-cluster frame** for each selected course and declared stratum. A frame unit is the underlying learning information need, not a language rendering or a paraphrase. Record the frame definition, frame size, inclusion/exclusion rules and source of candidate needs. Where feasible, select cluster IDs using a documented random sample within the predeclared strata before writing query variants. This creates a defensible design-based sampling target conditional on the selected course(s).
+Before authoring final benchmark queries, construct an **eligible information-need-cluster frame** for each selected course. A frame unit is the underlying learning information need, not a language rendering or a paraphrase. For each eligible need, plan the query strata that its variants may occupy and assign the resulting canonical stratum-membership signature. Record the frame definition, frame size by signature group, inclusion/exclusion rules and source of candidate needs. Where feasible, select cluster IDs using a documented random sample within predeclared membership-signature groups before writing query variants. This creates a defensible design-based sampling target conditional on the selected course(s) and signature frame.
 
 For each selected information-need cluster, generate one or more query observations. Record:
 - stable query_id;
@@ -79,7 +79,7 @@ The same cluster_id must be retained across translations, paraphrases and query 
 
 Keep development and calibration clusters separate from final evaluation clusters. Once a cluster is included in the final benchmark, its queries must not be used to repeatedly tune the retriever or glossary. Any contamination must be disclosed and may require replacing the affected cluster before freeze.
 
-If the eligible frame cannot be enumerated or clusters are selected purposively/conveniently, record that fact. The resulting bootstrap interval is then model-based and conditional on an exchangeability assumption; it is not design-based evidence that the selected queries represent a wider population.
+If the eligible frame cannot be enumerated or clusters are selected purposively/conveniently, record that fact. The resulting bootstrap interval is then model-based and conditional on an exchangeability assumption; it is not design-based evidence that the selected queries represent a wider population. A selected cluster may span language and query-type strata. Keep one cluster_id across all its variants, record the complete membership signature, and do not split it to enable within-stratum sampling. The statistical bootstrap samples whole clusters within matching membership-signature groups.
 
 ## 5. Candidate-document pool construction
 
