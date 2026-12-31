@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter, OrderedDict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from threading import RLock
 from typing import Protocol
@@ -32,6 +33,14 @@ class Retriever(Protocol):
         limit: int = 4,
         activity_id: str | None = None,
     ) -> tuple[RetrievedEvidence, ...]: ...
+
+
+class EvaluationConfigurableRetriever(Protocol):
+    """Optional capability for retrievers used in reproducible benchmark evaluations."""
+
+    def evaluation_configuration(self) -> Mapping[str, object]:
+        """Return stable, non-secret JSON configuration that determines retrieval behavior."""
+        ...
 
 
 class BM25Retriever:

@@ -9,6 +9,101 @@ permissions:
   contents: read
 
 jobs:
+  cancel-superseded-ci:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+      - name: Cancel older CI runs for this PR branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ github.event.pull_request.head.sha }}
+          TARGET_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET_BRANCH: ${{ github.head_ref }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from urllib.error import HTTPError
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          from tools.ci_run_cleanup import is_superseded_run
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          target_sha = os.environ["TARGET_SHA"]
+          target_repository = os.environ["TARGET_REPOSITORY"]
+          target_branch = os.environ["TARGET_BRANCH"]
+          current_run_id = int(os.environ["CURRENT_RUN_ID"])
+          if not target_repository or "/" not in target_repository:
+              raise RuntimeError("The pull request head repository could not be determined")
+          if current_run_id <= 0:
+              raise RuntimeError("The current workflow run ID must be positive")
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {token}",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+
+          page = 1
+          runs = []
+          while True:
+              url = (
+                  f"https://api.github.com/repos/{repository}/actions/runs"
+                  f"?branch={quote(target_branch, safe='')}&per_page=100&page={page}"
+              )
+              request = Request(url, headers=headers)
+              with urlopen(request, timeout=30) as response:
+                  batch = json.load(response)["workflow_runs"]
+              runs.extend(batch)
+              if len(batch) < 100:
+                  break
+              page += 1
+
+          stale_runs = [
+              run
+              for run in runs
+              if is_superseded_run(
+                  run,
+                  target_repository=target_repository,
+                  target_branch=target_branch,
+                  target_sha=target_sha,
+                  current_run_id=current_run_id,
+              )
+          ]
+
+          cancelled = 0
+          for run in stale_runs:
+              run_id = run["id"]
+              cancel_url = (
+                  f"https://api.github.com/repos/{repository}/actions/runs/{run_id}/cancel"
+              )
+              try:
+                  request = Request(cancel_url, headers=headers, method="POST")
+                  with urlopen(request, timeout=30) as response:
+                      print(f"Cancellation requested for superseded run {run_id}: HTTP {response.status}")
+                  cancelled += 1
+              except HTTPError as error:
+                  if error.code in {403, 404, 409, 422}:
+                      print(
+                          f"Could not cancel run {run_id} (HTTP {error.code}); "
+                          "it may be permission-restricted or already finishing."
+                      )
+                      continue
+                  raise
+
+          print(
+              f"Checked {len(runs)} CI runs for {target_repository}@{target_branch}; "
+              f"requested cancellation for {cancelled} older superseded run(s). "
+              f"Preserved newer/current runs, other repositories' runs, and head {target_sha}."
+          )
+          PY
+
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -38,7 +133,8 @@ jobs:
           PYTHONWARNINGS=error PYTHONPATH=src uv run coverage run -m unittest discover -s tests
           uv run coverage report
           uv run coverage json -o /tmp/coverage.json
-          uv run python -c 'import json; total=json.load(open("/tmp/coverage.json"))["totals"]; assert total["excluded_lines"] == 39, total'
+          # Three protocol-stub lines for EvaluationConfigurableRetriever are non-executable.
+          uv run python -c 'import json; total=json.load(open("/tmp/coverage.json"))["totals"]; assert total["excluded_lines"] == 42, total'
 
   test:
     strategy:
@@ -227,30 +323,41 @@ jobs:
         run: |
           brew install openssl@3
           echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
-      - name: Install OpenSSL 3 on Windows
+      - name: Install OpenSSL 3 or newer on Windows
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $candidates = @(
             "C:\Program Files\Git\mingw64\bin",
             "C:\Program Files\Git\usr\bin",
+            "C:\Program Files\OpenSSL\bin",
             "C:\Program Files\OpenSSL-Win64\bin"
           )
+          $supportedVersion = '^OpenSSL ([3-9]|[1-9][0-9]*)\.'
           $selected = $null
           foreach ($candidate in $candidates) {
             $executable = Join-Path $candidate "openssl.exe"
             if (-not (Test-Path $executable)) { continue }
             $detected = & $executable version
-            if ($LASTEXITCODE -eq 0 -and $detected -match '^OpenSSL 3\.') {
+            if ($LASTEXITCODE -eq 0 -and $detected -match $supportedVersion) {
               $selected = $candidate
               break
             }
           }
           if (-not $selected) {
-            choco install openssl --yes --no-progress --execution-timeout=300
+            choco install openssl --version=4.1.1 --yes --no-progress --execution-timeout=300
             if ($LASTEXITCODE -ne 0) { throw "bounded OpenSSL installation failed" }
-            $selected = "C:\Program Files\OpenSSL-Win64\bin"
+            foreach ($candidate in @("C:\Program Files\OpenSSL\bin", "C:\Program Files\OpenSSL-Win64\bin")) {
+              $executable = Join-Path $candidate "openssl.exe"
+              if (-not (Test-Path $executable)) { continue }
+              $detected = & $executable version
+              if ($LASTEXITCODE -eq 0 -and $detected -match $supportedVersion) {
+                $selected = $candidate
+                break
+              }
+            }
           }
+          if (-not $selected) { throw "OpenSSL 3 or newer executable was not found after installation" }
           & (Join-Path $selected "openssl.exe") version
           if ($LASTEXITCODE -ne 0) { throw "OpenSSL executable self-check failed" }
           $selected | Out-File -FilePath $env:GITHUB_PATH -Append
