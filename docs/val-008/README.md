@@ -31,6 +31,8 @@ The workstreams share stable identifiers and a common manifest contract, but no 
 - [Real-course data collection protocol](real-course-data-collection-protocol.md)
 - [Independent relevance-labeling protocol](independent-relevance-labeling-protocol.md)
 
+The protocols explicitly define the query-weighted primary estimand and variant controls, simulation-backed cluster-adequacy restrictions, binary positive/negative agreement calculations, and the operational data-governance gate required before course ingestion or assessor access.
+
 ## Current baseline
 
 The merged native benchmark API records stable query identity, binary relevant block IDs, per-query Recall@k, Precision@k, hit rate, MRR and binary nDCG, rankings, hashes, retriever configuration and glossary provenance. Paired comparison validates matching query sets, query hashes, judgments, course release, cutoffs, depth and metadata. The existing case model already carries optional stratum and cluster identifiers.
