@@ -38,7 +38,8 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 
 ## D. Reproducibility and robustness
 
-- [ ] Pin the RNG algorithm identity and record runtime details.
+- [ ] Pin the RNG algorithm identity (python-mt19937-random53-randbelow-v1) and record runtime details.
+- [ ] Use a custom unbiased randbelow helper over Python Random.random() 53-bit values; do not rely on randrange/sample/choice internals.
 - [ ] Prove same-seed reproducibility on all supported Python versions.
 - [ ] Prove the source evaluation objects are not mutated.
 - [ ] Add deterministic enumeration fixtures for known bootstrap distributions.
@@ -52,6 +53,8 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Add a report format containing point estimates, lower/upper limits, paired deltas, sample sizes and provenance.
 - [ ] Clearly distinguish query-level sampling uncertainty from course-population inference.
 - [ ] Fail closed when any evaluated top-k item is unjudged.
+- [ ] Label Recall@k as qrels-relative unless the full course collection is exhaustively judged for each query.
+- [ ] Require explicit manifest and qrels provenance for every frozen/publishable inference report.
 - [ ] Record pool construction, audit coverage and qrels version.
 - [ ] State that bootstrap intervals do not correct invalid labels or course-selection bias.
 - [ ] Add docs and examples without claiming real-course quality before empirical evaluation.
@@ -79,6 +82,7 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Randomize candidate-document order and retain assignment logs.
 - [ ] Capture two original judgments; never overwrite disagreement with the adjudicated value.
 - [ ] Calculate raw agreement, Cohen's kappa and class-specific agreement before adjudication.
+- [ ] Ensure both assessors are individually competent in the languages needed for each pair.
 - [ ] Review low-agreement languages/strata and revise the rubric only before final freeze.
 - [ ] Adjudicate disagreements with a reason code and immutable audit trail.
 - [ ] Freeze final binary qrels with assessor protocol/version and hashes.
