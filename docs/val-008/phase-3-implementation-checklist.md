@@ -31,10 +31,11 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Freeze variant-generation/allocation rules before outcome inspection; record excluded variants and cluster-by-stratum query counts.
 - [ ] Report any equal-information-need-weighted sensitivity analysis separately from the primary query-weighted result.
 - [ ] Emit machine-readable adequacy tiers for every membership-signature group: 1 non-estimable; 2–9 exploratory only; 10–19 restricted unless simulation-validated; 20+ eligible for consideration but not automatically adequate.
-- [ ] Freeze the simulation scenario matrix, bounded joint data-generating equations, observed-scale ICC calibration, cluster-size/query-count/stratum regimes and stress cases before inspecting final benchmark outcomes.
-- [ ] Run at least 10,000 outer datasets per scenario with deterministic scenario/repetition seeds derived from a recorded master seed; separate outer data-generation and inner bootstrap random streams.
-- [ ] Apply the per-scenario 95% Wilson coverage rule: observed coverage and the entire Wilson interval must lie within 93%–97%; extend inconclusive/failing scenarios to 50,000 using the preregistered seed continuation, then retain restrictions if still not validated.
-- [ ] Report coverage numerator/denominator, Wilson interval, Monte Carlo SE, bias, mean interval width, achieved ICC, configuration/version metadata, commit and output hashes; never aggregate away a failing regime.
+- [ ] Freeze the exact 24-scenario S01-S24 matrix and logistic-normal paired DGP in the statistical specification; freeze its 64-point Gauss-Hermite calibration, cluster/query allocation and all scenario parameters before final benchmark outcomes.
+- [ ] Pin simulation tooling to Python 3.12.x, NumPy 2.2.6 and PCG64DXSM; implement the specified raw-word to 53-bit uniform conversion, Box-Muller normal transform, master seed 20261231 and SHA-256 domain-separated outer/inner stream derivation.
+- [ ] Run exactly 10,000 outer datasets per scenario and 10,000 inner bootstrap replicates per outer dataset; extend only a failing/inconclusive scenario to 50,000 outer datasets using the same deterministic seed sequence.
+- [ ] Apply the per-scenario 95% Wilson coverage rule: empirical coverage and the entire Wilson interval must lie within 93%-97%; retain restrictions for any scenario still failing or inconclusive at 50,000.
+- [ ] Report coverage numerator/denominator, Wilson interval, Monte Carlo SE, bias, mean interval width, achieved ICC/arm correlation, calibration residuals, realized allocations, versions, seeds, runtime, commit and output hashes; never aggregate away a failing regime.
 - [ ] Permit confirmatory use only for simulated regimes meeting the preregistered 93%–97% empirical coverage tolerance with adequate Monte Carlo precision; retain restrictions where coverage fails.
 - [ ] Do not silently substitute query bootstrap for unavailable cluster bootstrap.
 
