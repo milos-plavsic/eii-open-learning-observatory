@@ -128,12 +128,13 @@ A scenario's n is the number of independently generated clusters per membership-
 
 - equal-4: every cluster has 4 queries.
 - equal-5: every cluster has 5 queries.
+- equal-8: every cluster has 8 queries.
 - moderate: for cluster index i starting at zero, use the repeating vector [2, 3, 4, 5, 6].
 - high: for n=2 use [1, 5]; for n>=5 use the repeating vector [1, 1, 1, 1, 5].
 
 For a repeating vector, take its first n entries and repeat from the beginning as needed. These are deterministic allocations, not random draws. Report the realized mean, standard deviation and coefficient of variation of cluster query counts. The labels moderate/high are names for these fixed patterns, not claims that the CV is exactly 0.5/1.0 for every n.
 
-For a one-stratum signature, all queries belong to stratum A. For two disjoint signatures, group A clusters contain only stratum A and group B clusters contain only stratum B, with n clusters in each group. For a balanced crossed signature, every cluster contains both A and B queries; assign the first ceil(m_c/2) queries to A and the remainder to B. For the 4:1 crossed stress case, use exactly five queries per cluster and assign four to A and one to B in every cluster. This gives an exact 4:1 aggregate share while preserving each cluster across both strata. Use fixed observed query-share weights in every bootstrap replicate. The same generated query identities, cluster IDs, strata and outcomes are used for both arms.
+For a one-stratum signature, all queries belong to stratum A. For two disjoint signatures, group A clusters contain only stratum A and group B clusters contain only stratum B, with n clusters in each group. For a balanced two-stratum crossed signature, every cluster contains both A and B queries; assign the first ceil(m_c/2) queries to A and the remainder to B. For the four-way language × query-type crossed signature, every cluster contains exactly two queries in each of the four declared joint cells, for eight queries per cluster. For the 4:1 crossed stress case, use exactly five queries per cluster and assign four to A and one to B in every cluster. This gives an exact 4:1 aggregate share while preserving each cluster across all represented strata. Use fixed observed query-share weights in every bootstrap replicate. The same generated query identities, cluster IDs, strata and outcomes are used for both arms.
 
 **C. Bounded 24-scenario matrix**
 
@@ -146,15 +147,15 @@ Run exactly the following 24 scenarios. The first 16 form the core size-by-depen
 | S17 | continuous-logit-normal | 2 | 0.60 | high | two disjoint signatures; balanced shares | 0.50 | 0.75 | 0.00 |
 | S18 | continuous-logit-normal | 5 | 0.60 | high | two disjoint signatures; balanced shares | 0.50 | 0.75 | 0.00 |
 | S19 | continuous-logit-normal | 10 | 0.60 | equal-5 | crossed A/B signature; 4:1 shares | 0.50 | 0.75 | 0.00 |
-| S20 | continuous-logit-normal | 20 | 0.60 | equal-5 | crossed A/B signature; 4:1 shares | 0.50 | 0.75 | 0.00 |
+| S20 | continuous-logit-normal | 20 | 0.60 | equal-8 | four-way crossed language × query-type signature; balanced 1:1:1:1 shares | 0.50 | 0.75 | 0.00 |
 | S21 | continuous-logit-normal | 5 | 0.10 | moderate | one signature, one stratum | 0.50 | 0.75 | +0.05 |
 | S22 | continuous-logit-normal | 20 | 0.10 | exactly 8 queries/cluster | one signature, one stratum | 0.50 | 0.75 | -0.05 |
 | S23 | binary-logistic | 10 | 0.30 | equal-4 | one signature, one stratum | 0.05 | 0.25 | 0.00 |
 | S24 | binary-logistic | 10 | 0.30 | equal-4 | one signature, one stratum | 0.95 | 0.95 | 0.00 |
 
-In S22, exactly eight means eight, not a range. The S17-S20 signature groups each contain n independently generated clusters; where two disjoint groups are specified, the total cluster count is 2n. The 4:1 crossed allocation is constructed at query level while preserving every cluster's shared identity across both strata.
+In S22, exactly eight means eight, not a range. The S17-S20 signature groups each contain n independently generated clusters; where two disjoint groups are specified, the total cluster count is 2n. The 4:1 and four-way crossed allocations are constructed at query level while preserving every cluster's shared identity across all represented strata.
 
-This design covers all eight cluster-count levels at ICC 0 and 0.30, adds high-dependence and crossed/imbalanced stress cases, varies query counts, and includes near-boundary binary control means, paired-arm dependence and nonzero paired effects. It does not estimate every interaction. Confirmatory interpretation is restricted to the tested scenario and its exact design settings; do not interpolate to untested combinations merely because neighboring cells passed.
+This design covers all eight cluster-count levels at ICC 0 and 0.30, adds high-dependence, two-stratum 4:1 and four-way language × query-type crossed stress cases, varies query counts, and includes near-boundary binary control means, paired-arm dependence and nonzero paired effects. It does not estimate every interaction. Confirmatory interpretation is restricted to the tested scenario and its exact design settings; do not interpolate to untested combinations merely because neighboring cells passed.
 
 **D. Replications, random-number generation and stream derivation**
 
