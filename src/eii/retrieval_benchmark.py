@@ -158,7 +158,7 @@ def evaluate_retriever_detailed(
             raise ValueError("retriever returned a non-finite or invalid ranking score")
         query_plan: Mapping[str, object] | None = None
         effective_query_language = case.query_language
-        if isinstance(active_retriever, BM25Retriever):
+        if type(active_retriever) is BM25Retriever:
             plan = active_retriever.query_plan(course, case.fixture.query)
             query_plan = cast(Mapping[str, object], freeze_json(plan))
             if effective_query_language is None:
