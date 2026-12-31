@@ -92,6 +92,8 @@ Use a separately seeded outer simulation loop. Report empirical coverage of nomi
 - unequal cluster sizes;
 - language/subject strata with unequal sample shares;
 - very small cluster counts;
+- clusters spanning language and query-type strata, grouped by membership signature;
+- unequal query counts within clusters that share a membership signature;
 - near-zero and high retrieval-performance distributions;
 - identical and strongly correlated control/treatment arms.
 
@@ -122,3 +124,19 @@ Before a Phase 3 implementation is marked complete:
 - the review findings and resolution are recorded in the implementation PR.
 
 A green test suite alone is not the review gate.
+
+## Cross-stratum cluster fixture
+
+Use `tests/fixtures/val008-bootstrap/cross-stratum-cluster-microfixture.json`. The two water-cycle clusters each contain one Serbian and one English query and therefore share the same membership signature. Draw the same number of whole clusters with replacement within that signature group. If `water-cycle-family-2` is selected twice, both `sr-water-2` and `en-water-2` must receive multiplicity two. Neither query may be split into a language-specific pseudo-cluster. Both arms must receive the exact same multiplicities. Other membership-signature groups are resampled separately, and fixed stratum weights are then applied.
+
+The acceptance implementation must also reject confirmatory inference when any membership-signature group has fewer than two independent clusters, unless a separately specified certainty-unit design is implemented and validated. It must not silently fall back to query-level resampling.
+
+## RNG rejection-boundary fixture
+
+Use `tests/fixtures/val008-bootstrap/rng-rejection-boundary-vectors.json`. For N=2^53, n=10 and limit=(N//n)*n:
+- u=limit-1 must be accepted and return 9;
+- u=limit must be rejected;
+- u=N-1 must be rejected;
+- u=0 must be accepted and return 0.
+
+The accepted integer set is exactly [0, limit). A helper that accepts u==limit fails CI-35 because it introduces modulo bias.
