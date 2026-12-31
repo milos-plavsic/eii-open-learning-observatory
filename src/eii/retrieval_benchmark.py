@@ -49,7 +49,7 @@ __all__ = [
 def _retriever_configuration(
     retriever: Retriever, cases: tuple[RetrievalBenchmarkCase, ...]
 ) -> Mapping[str, object]:
-    if isinstance(retriever, BM25Retriever):
+    if type(retriever) is BM25Retriever:
         glossary = retriever.glossary
         configuration: dict[str, object] = {
             "algorithm": "bm25",
