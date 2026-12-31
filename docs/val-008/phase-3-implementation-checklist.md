@@ -27,6 +27,12 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Reject or mark confirmatory inference unavailable when a membership-signature group has fewer than two independent clusters; never split the cluster to bypass this gate.
 - [ ] Fail closed or return an explicit non-estimable result for a membership-signature group with fewer than two independently sampled clusters.
 - [ ] Report cluster counts, cluster-size distribution and small-cluster-count warnings.
+- [ ] Encode the primary query-weighted estimand explicitly; document that each predeclared query variant receives equal within-stratum weight and clusters contribute in proportion to their frozen variant counts.
+- [ ] Freeze variant-generation/allocation rules before outcome inspection; record excluded variants and cluster-by-stratum query counts.
+- [ ] Report any equal-information-need-weighted sensitivity analysis separately from the primary query-weighted result.
+- [ ] Emit machine-readable adequacy tiers for every membership-signature group: 1 non-estimable; 2–9 exploratory only; 10–19 restricted unless simulation-validated; 20+ eligible for consideration but not automatically adequate.
+- [ ] Validate small-group tiers against preregistered simulations at 2, 3, 5, 10, 15, 20, 30 and 50 clusters where feasible; report coverage, Monte Carlo SE, bias and interval width.
+- [ ] Permit confirmatory use only for simulated regimes meeting the preregistered 93%–97% empirical coverage tolerance with adequate Monte Carlo precision; retain restrictions where coverage fails.
 - [ ] Do not silently substitute query bootstrap for unavailable cluster bootstrap.
 
 ## C. Paired inference and intervals
@@ -82,6 +88,9 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Define candidate systems and fixed pool depth before assessors see results.
 - [ ] Add a random out-of-pool audit sample to investigate pool incompleteness.
 - [ ] Prepare a collection manifest and review it before any benchmark freeze.
+- [ ] Complete a course-level data-governance record before ingestion or assessor access: roles/purpose, rights and lawful authority, privacy screening/DPIA where applicable, approved storage/jurisdiction, least-privilege access, encryption/logging, recipient controls, retention/deletion, incident/request handling and release review.
+- [ ] Record data-owner and privacy/legal approvals against the exact course-release hash; quarantine any source with unresolved rights or privacy approval.
+- [ ] Define retention periods and deletion verification for source snapshots, working copies, assessor exports, derived artifacts and backups before collection.
 - [ ] Do not mark this workstream complete until corpus permissions, snapshots, queries and pool coverage are reviewed.
 
 ## G. Parallel workstream C: independent relevance labeling
@@ -94,6 +103,9 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Randomize candidate-document order and retain assignment logs.
 - [ ] Capture two original judgments; never overwrite disagreement with the adjudicated value.
 - [ ] Calculate raw agreement, Cohen's kappa and class-specific agreement before adjudication.
+- [ ] Define positive and negative agreement as 2a/(2a+b+c) and 2d/(2d+b+c), respectively; report contingency counts, N, marginal prevalences and raw agreement.
+- [ ] Report undefined agreement statistics as NA with denominator/degeneracy reason; calculate only from original independent judgments, never adjudicated labels.
+- [ ] State the uncertainty method and resampling unit for agreement intervals; account for pairs clustered within queries.
 - [ ] Ensure both assessors are individually competent in the languages needed for each pair.
 - [ ] Review low-agreement languages/strata and revise the rubric only before final freeze.
 - [ ] Adjudicate disagreements with a reason code and immutable audit trail.
