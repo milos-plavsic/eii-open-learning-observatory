@@ -40,9 +40,12 @@ Status: specification of future acceptance tests. These tests are not yet implem
 | CI-23 | No unjudged top-k | Evaluated top-k includes an unjudged block | Final benchmark report fails closed |
 | CI-24 | Provenance | Generate a frozen report | Requires manifest ID/hash, qrels version/hash, code revision, method, resampling unit, strata, cluster counts, seed, RNG identity, replicate count and quantile convention |
 | CI-25 | Runtime compatibility | Run supported Python matrix | Golden resampling vectors and serialized report remain stable |
-| CI-26 | Incomplete qrels denominator | Pool is not exhaustive for a query | Metric is labeled qrels-relative Recall@k; no corpus-wide recall claim is emitted |
+| CI-26 | Incomplete qrels denominator | Pool is not exhaustive for a query | Metric is labeled qrels-relative Recall@k/nDCG@k; no corpus-wide claim is emitted |
 | CI-27 | RNG golden vector | Fixed seed and canonical sorted cluster/stratum inputs | The named random53 randbelow helper returns the same index stream on CPython 3.11–3.14 |
 | CI-28 | Course aggregation | Courses have unequal query counts | Per-course results remain primary; any pooled descriptive aggregate applies and reports preregistered fixed weights |
+| CI-29 | Judged negative vs unjudged | A query has a judged negative block and a separate unjudged block | They remain distinct; only the former counts as relevance 0 |
+| CI-30 | Official qrels requirement | Final VAL-008 mode receives only legacy expected_block_ids | Reject because official mode requires explicit qrels judgment coverage |
+| CI-31 | Paired qrels identity | Two arms have different qrels version/hash or judgment sets | Reject before inference even when relevant IDs happen to match |
 
 ## Synthetic fixture for exact interval arithmetic
 
@@ -95,7 +98,9 @@ Use at least 2,000 outer simulated datasets per scenario for a stable coverage e
 - The point estimate equals the current paired aggregate delta.
 - The report carries course, manifest and qrels identity; provenance must be supplied from a validated manifest, not guessed from the comparison.
 - Pooled course outputs are descriptive only unless course weights and target estimand were predeclared.
-- Recall labels distinguish qrels-relative from corpus-wide recall.
+- Recall/nDCG labels distinguish qrels-relative from exhaustive corpus judgments.
+- A judged-negative block is distinguishable from an unjudged block.
+- Official VAL-008 mode rejects legacy fixtures without explicit qrels completeness.
 - Existing detailed evaluation and paired-comparison tests continue to pass unchanged.
 
 ## Review gate
