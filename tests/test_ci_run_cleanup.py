@@ -45,15 +45,11 @@ class SupersededRunTests(unittest.TestCase):
         self.assertFalse(self.should_cancel(self.make_run(self.current_run_id)))
 
     def test_same_head_sha_is_preserved(self):
-        self.assertFalse(
-            self.should_cancel(self.make_run(199, head_sha=self.target_sha))
-        )
+        self.assertFalse(self.should_cancel(self.make_run(199, head_sha=self.target_sha)))
 
     def test_same_named_branch_from_another_fork_is_preserved(self):
         other_fork = {"full_name": "another-contributor/eii-open-learning-observatory"}
-        self.assertFalse(
-            self.should_cancel(self.make_run(199, head_repository=other_fork))
-        )
+        self.assertFalse(self.should_cancel(self.make_run(199, head_repository=other_fork)))
 
     def test_missing_source_repository_is_preserved(self):
         self.assertFalse(self.should_cancel(self.make_run(199, head_repository=None)))
