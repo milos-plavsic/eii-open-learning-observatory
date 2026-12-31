@@ -8,6 +8,9 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Define and validate confidence level, replicate count, seed, quantile method, RNG identity and supported resampling design.
 - [ ] Require explicit seed for all published/confirmatory reports.
 - [ ] Validate metric key/cutoff consistency, finite values and exact query pairing.
+- [ ] Add an explicit qrels record separating judged_block_ids from relevant_block_ids, with qrels version/hash and exhaustive-versus-pooled completeness.
+- [ ] Preserve backward compatibility for legacy expected_block_ids callers, but require explicit qrels coverage in official VAL-008 manifest mode.
+- [ ] Reject unjudged blocks in evaluated top-k and reject paired arms with qrels identity/coverage drift.
 - [ ] Keep the existing evaluator and paired-comparison APIs backward-compatible.
 - [ ] Avoid a new mandatory runtime dependency; document and pin any optional numerical dependency if justified.
 - [ ] Make the result JSON-serializable and include complete methodological provenance.
@@ -53,7 +56,8 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Add a report format containing point estimates, lower/upper limits, paired deltas, sample sizes and provenance.
 - [ ] Clearly distinguish query-level sampling uncertainty from course-population inference.
 - [ ] Fail closed when any evaluated top-k item is unjudged.
-- [ ] Label Recall@k as qrels-relative unless the full course collection is exhaustively judged for each query.
+- [ ] Distinguish judged-negative from unjudged in the qrels model.
+- [ ] Label Recall@k and nDCG@k as qrels-relative unless the full course collection is exhaustively judged for each query.
 - [ ] Require explicit manifest and qrels provenance for every frozen/publishable inference report.
 - [ ] Record pool construction, audit coverage and qrels version.
 - [ ] State that bootstrap intervals do not correct invalid labels or course-selection bias.
