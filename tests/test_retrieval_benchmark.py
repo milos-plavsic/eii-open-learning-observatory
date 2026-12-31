@@ -100,18 +100,14 @@ class RetrievalBenchmarkTests(unittest.TestCase):
             make_case("gain", "gain", ("A",)),
         )
         control = evaluate_retriever_detailed(
-            SyntheticRetriever(
-                {"control": ("A", "B"), "loss": ("A", "B"), "gain": ("B", "A")}
-            ),
+            SyntheticRetriever({"control": ("A", "B"), "loss": ("A", "B"), "gain": ("B", "A")}),
             course,
             cases,
             cutoffs=(2, 1),
             max_depth=2,
         )
         treatment = evaluate_retriever_detailed(
-            SyntheticRetriever(
-                {"control": ("A", "B"), "loss": ("B", "A"), "gain": ("A", "B")}
-            ),
+            SyntheticRetriever({"control": ("A", "B"), "loss": ("B", "A"), "gain": ("A", "B")}),
             course,
             cases,
             cutoffs=(1, 2),
@@ -177,9 +173,7 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         per_query_mrr_delta = sum(
             item.metric_delta.mean_reciprocal_rank for item in comparison.per_query
         ) / len(comparison.per_query)
-        self.assertAlmostEqual(
-            per_query_mrr_delta, comparison.aggregate_delta.mean_reciprocal_rank
-        )
+        self.assertAlmostEqual(per_query_mrr_delta, comparison.aggregate_delta.mean_reciprocal_rank)
         self.assertIsNone(by_id["control"].glossary_expansion_fired_control)
         self.assertEqual(control.retriever_configuration["retriever_type"], "SyntheticRetriever")
 
@@ -285,13 +279,9 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "query IDs must be unique"):
             evaluate_retriever_detailed(retriever, course, (case, case))
         with self.assertRaisesRegex(ValueError, "must include relevant"):
-            evaluate_retriever_detailed(
-                retriever, course, (make_case("empty", "q", ()),)
-            )
+            evaluate_retriever_detailed(retriever, course, (make_case("empty", "q", ()),))
         with self.assertRaisesRegex(ValueError, "queries must be non-empty"):
-            evaluate_retriever_detailed(
-                retriever, course, (make_case("blank", "  ", ("A",)),)
-            )
+            evaluate_retriever_detailed(retriever, course, (make_case("blank", "  ", ("A",)),))
         with self.assertRaisesRegex(ValueError, "target_language must match"):
             evaluate_retriever_detailed(
                 retriever,
@@ -305,29 +295,19 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "query ID"):
             RetrievalBenchmarkCase(" ", RetrievalFixture("q", frozenset({"A"})))
         with self.assertRaisesRegex(ValueError, "query ID"):
-            RetrievalBenchmarkCase(
-                1, RetrievalFixture("q", frozenset({"A"}))
-            )  # type: ignore[arg-type]
+            RetrievalBenchmarkCase(1, RetrievalFixture("q", frozenset({"A"})))  # type: ignore[arg-type]
         with self.assertRaisesRegex(ValueError, "query_language"):
-            RetrievalBenchmarkCase(
-                "q", RetrievalFixture("q", frozenset({"A"})), query_language=" "
-            )
+            RetrievalBenchmarkCase("q", RetrievalFixture("q", frozenset({"A"})), query_language=" ")
         with self.assertRaisesRegex(ValueError, "stratum"):
-            RetrievalBenchmarkCase(
-                "q", RetrievalFixture("q", frozenset({"A"})), stratum=""
-            )
+            RetrievalBenchmarkCase("q", RetrievalFixture("q", frozenset({"A"})), stratum="")
         with self.assertRaisesRegex(ValueError, "target_language"):
             RetrievalBenchmarkCase(
                 "q", RetrievalFixture("q", frozenset({"A"})), target_language=" "
             )
         with self.assertRaisesRegex(ValueError, "cluster_id"):
-            RetrievalBenchmarkCase(
-                "q", RetrievalFixture("q", frozenset({"A"})), cluster_id=" "
-            )
+            RetrievalBenchmarkCase("q", RetrievalFixture("q", frozenset({"A"})), cluster_id=" ")
         with self.assertRaisesRegex(ValueError, "target_language"):
-            RetrievalBenchmarkCase(
-                "q", RetrievalFixture("q", frozenset({"A"})), target_language=3
-            )  # type: ignore[arg-type]
+            RetrievalBenchmarkCase("q", RetrievalFixture("q", frozenset({"A"})), target_language=3)  # type: ignore[arg-type]
 
     def test_rejects_invalid_cutoffs_and_depths(self):
         course = make_course(("A",))
@@ -367,13 +347,9 @@ class RetrievalBenchmarkTests(unittest.TestCase):
                 SyntheticRetriever({"q": ("A", "B")}), course, (case,), cutoffs=(1,), max_depth=1
             )
         with self.assertRaisesRegex(ValueError, "duplicate block IDs"):
-            evaluate_retriever_detailed(
-                SyntheticRetriever({"q": ("A", "A")}), course, (case,)
-            )
+            evaluate_retriever_detailed(SyntheticRetriever({"q": ("A", "A")}), course, (case,))
         with self.assertRaisesRegex(ValueError, "outside the evaluated course"):
-            evaluate_retriever_detailed(
-                SyntheticRetriever({"q": ("missing",)}), course, (case,)
-            )
+            evaluate_retriever_detailed(SyntheticRetriever({"q": ("missing",)}), course, (case,))
 
         class WrongHashRetriever(SyntheticRetriever):
             def retrieve(self, course, query, *, limit=4, activity_id=None):
@@ -474,9 +450,7 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         different_retriever_config = evaluate_retriever_detailed(
             BM25Retriever(k1=2.0), course, (case,), cutoffs=(1,)
         )
-        baseline_bm25 = evaluate_retriever_detailed(
-            BM25Retriever(), course, (case,), cutoffs=(1,)
-        )
+        baseline_bm25 = evaluate_retriever_detailed(BM25Retriever(), course, (case,), cutoffs=(1,))
         with self.assertRaisesRegex(ValueError, "incompatible retriever configurations"):
             compare_retrieval_evaluations(baseline_bm25, different_retriever_config)
         different_cutoffs = evaluate_retriever_detailed(

@@ -86,9 +86,7 @@ def _validate_paired_configuration(
     if _comparison_configuration(control.retriever_configuration) != _comparison_configuration(
         treatment.retriever_configuration
     ):
-        raise ValueError(
-            "paired retrieval evaluations have incompatible retriever configurations"
-        )
+        raise ValueError("paired retrieval evaluations have incompatible retriever configurations")
 
 
 def evaluate_retriever_detailed(
@@ -127,9 +125,7 @@ def evaluate_retriever_detailed(
             raise ValueError("retriever returned duplicate block IDs")
         if any(block_id not in known_block_ids for block_id in ranked_ids):
             raise ValueError("retriever returned a block outside the evaluated course release")
-        if any(
-            result.block_hash != known_block_hashes[result.block_id] for result in retrieved
-        ):
+        if any(result.block_hash != known_block_hashes[result.block_id] for result in retrieved):
             raise ValueError(
                 "retriever returned a block hash that does not match the course release"
             )

@@ -19,10 +19,7 @@ def normalize_cutoffs(
     if not cutoffs:
         raise ValueError("retrieval evaluation requires at least one cutoff")
     if any(
-        not isinstance(cutoff, int)
-        or isinstance(cutoff, bool)
-        or cutoff < 1
-        or cutoff > 100
+        not isinstance(cutoff, int) or isinstance(cutoff, bool) or cutoff < 1 or cutoff > 100
         for cutoff in cutoffs
     ):
         raise ValueError("retrieval cutoffs must be integers between 1 and 100")
@@ -180,11 +177,7 @@ def first_relevant_rank(
 ) -> int | None:
     relevant = set(relevant_block_ids)
     return next(
-        (
-            rank
-            for rank, block_id in enumerate(ranked_block_ids, start=1)
-            if block_id in relevant
-        ),
+        (rank for rank, block_id in enumerate(ranked_block_ids, start=1) if block_id in relevant),
         None,
     )
 
