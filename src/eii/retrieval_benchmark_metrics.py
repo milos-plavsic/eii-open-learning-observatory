@@ -59,8 +59,10 @@ def language_retriever(
 ) -> Retriever:
     if query_language is None:
         return retriever
-    if not isinstance(retriever, BM25Retriever):
-        raise ValueError("per-query language selection requires BM25Retriever")
+    if type(retriever) is not BM25Retriever:
+        raise ValueError(
+            "per-query language selection requires BM25Retriever exactly; subclasses are not supported"
+        )
     if query_language not in language_cache:
         language_cache[query_language] = BM25Retriever(
             k1=retriever.k1,
