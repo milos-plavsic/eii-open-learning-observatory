@@ -23,7 +23,11 @@ class SyntheticRetriever:
         configuration: dict[str, object] | None = None,
     ) -> None:
         self.rankings = rankings
-        self.configuration = configuration or {"implementation": "synthetic-fixture-v1"}
+        self.configuration = (
+            {"implementation": "synthetic-fixture-v1"}
+            if configuration is None
+            else configuration
+        )
 
     def evaluation_configuration(self) -> dict[str, object]:
         return dict(self.configuration)
@@ -481,7 +485,9 @@ class RetrievalBenchmarkTests(unittest.TestCase):
                 return ["not", "a", "mapping"]
 
         with self.assertRaisesRegex(TypeError, "must return a mapping"):
-            evaluate_retriever_detailed(InvalidConfigurationRetriever({"q": ("A",)}), course, (case,))
+            evaluate_retriever_detailed(
+                InvalidConfigurationRetriever({"q": ("A",)}), course, (case,)
+            )
 
     def test_rejects_course_and_evaluation_configuration_drift(self):
         course = make_course(("A", "B"))

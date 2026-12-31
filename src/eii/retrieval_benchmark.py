@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from hashlib import sha256
-import math
 from typing import cast
 
 from .domain import CourseRelease, content_hash, freeze_json
 from .glossary import Glossary
-from .retrieval import BM25Retriever, Retriever
+from .retrieval import BM25Retriever, EvaluationConfigurableRetriever, Retriever
 from .retrieval_benchmark_metrics import (
     aggregate_metrics,
     expansion_fired,
@@ -72,7 +72,7 @@ def _retriever_configuration(
                 "custom retrievers must implement evaluation_configuration() "
                 "to support reproducible detailed evaluations"
             )
-        parameters = configuration_provider()
+        parameters = cast(EvaluationConfigurableRetriever, retriever).evaluation_configuration()
         if not isinstance(parameters, Mapping):
             raise TypeError("custom retriever evaluation_configuration() must return a mapping")
         retriever_type = f"{type(retriever).__module__}.{type(retriever).__qualname__}"
@@ -121,6 +121,7 @@ def evaluate_retriever_detailed(
     """
     normalized_cutoffs, depth = normalize_cutoffs(cutoffs, max_depth)
     validate_cases(course, cases)
+    retriever_configuration = _retriever_configuration(retriever, cases)
     language_cache: dict[str, BM25Retriever] = {}
     query_results: list[RetrievalQueryResult] = []
     known_block_hashes = {block.id: block.hash for block in course.blocks}
@@ -186,7 +187,7 @@ def evaluate_retriever_detailed(
         course_release_hash=course.hash,
         cutoffs=normalized_cutoffs,
         max_depth=depth,
-        retriever_configuration=_retriever_configuration(retriever, cases),
+        retriever_configuration=retriever_configuration,
         aggregate_metrics=aggregate_metrics(per_query),
         per_query=per_query,
     )
