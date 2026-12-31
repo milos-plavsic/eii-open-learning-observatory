@@ -51,11 +51,8 @@ class SupersededRunTests(unittest.TestCase):
         self.assertFalse(self.should_cancel(self.make_run(199, event="push")))
 
     def test_older_push_run_with_matching_sha_is_preserved(self):
-        self.assertFalse(
-            self.should_cancel(
-                self.make_run(199, event="push", head_sha=self.target_sha)
-            )
-        )
+        run = self.make_run(199, event="push", head_sha=self.target_sha)
+        self.assertFalse(self.should_cancel(run))
 
     def test_same_named_branch_from_another_fork_is_preserved(self):
         other_fork = {"full_name": "another-contributor/eii-open-learning-observatory"}
