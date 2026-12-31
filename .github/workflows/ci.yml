@@ -247,7 +247,7 @@ jobs:
             }
           }
           if (-not $selected) {
-            choco install openssl --yes --no-progress --execution-timeout=300
+            choco install openssl --version=3.6.2 --yes --no-progress --execution-timeout=300
             if ($LASTEXITCODE -ne 0) { throw "bounded OpenSSL installation failed" }
             $selected = "C:\Program Files\OpenSSL-Win64\bin"
           }
