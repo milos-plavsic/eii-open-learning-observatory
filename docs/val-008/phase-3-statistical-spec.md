@@ -97,29 +97,79 @@ These are operational guardrails, not universal mathematical cutoffs. The implem
 
 #### Preregistered simulation design and decision rule
 
-The simulation plan is a validation design, not a tuning exercise. Freeze this matrix, the generator implementation, master seed and analysis code before inspecting any final VAL-008 benchmark outcomes. The final benchmark corpus and its observed treatment effects must not be used to choose data-generating parameters, thresholds or bootstrap variants.
+This is a finite validation design for the specified paired, stratified cluster percentile bootstrap. It is not a claim of universal coverage. Freeze this plan, its code, software versions and master seed before inspecting final VAL-008 benchmark outcomes. Never tune the generator, scenario selection, bootstrap variant or decision thresholds against the final benchmark.
 
-**Core scenario matrix.** Evaluate each feasible combination below. If a combination is structurally impossible (for example, a requested signature group cannot contain the specified number of distinct clusters), record it as not applicable with a reason rather than silently omitting it.
+**A. Exact bounded data-generating process**
 
-| Dimension | Required levels |
-|---|---|
-| Independent clusters per membership-signature group | 2, 3, 5, 10, 15, 20, 30, 50 |
-| Number of signature groups / crossed-stratum structure | 1; 2 with disjoint signatures; 2 with clusters spanning two query strata; 4 with crossed language × query-type memberships |
-| Within-cluster dependence (observed-scale target ICC) | 0.00, 0.10, 0.30, 0.60 |
-| Cluster-size pattern | equal; moderate imbalance (coefficient of variation approximately 0.5); high imbalance (coefficient of variation approximately 1.0), with the realized size distribution reported |
-| Query count per cluster | 1–2; 3–5; 6–10, allocated before outcome generation and reported by signature |
-| Stratum composition | balanced; imbalanced (largest-to-smallest query share approximately 4:1) |
-| Control metric level | low (0.05); middle (0.50); high (0.95) |
-| Paired arm dependence | identical arms; strongly correlated paired outcomes; moderate paired correlation |
-| Treatment effect on the metric scale | 0.00; +0.02; +0.05, truncated only by the metric's valid [0,1] bounds |
+Generate continuous query-level metric outcomes in [0,1] with a paired logistic-normal random-intercept model. For cluster c, query q and arm a in {0,1}:
 
-Use a documented bounded-outcome generator with shared cluster effects and paired query-level innovations so dependence within clusters and correlation between arms are represented. Calibrate generator parameters to the **observed-scale** ICC targets above; report achieved ICC and Monte Carlo error of that calibration. Generate the control and treatment outcomes jointly, not as independent arms. State the exact generator equations, parameterization, truncation/boundary handling and calibration procedure in the simulation report before running the final study. Include stress scenarios for near-zero/high performance, unequal cluster sizes, rare signature groups, and cross-stratum clusters with unbalanced query counts. Do not claim that the matrix exhausts all possible real-world dependence structures.
+\[
+Y_{cqa}=\operatorname{logit}^{-1}(\alpha_a+\sigma_c Z_c+\sigma_e U_{cqa})
+\]
 
-**Replications and random streams.** Run at least 10,000 independent outer datasets per scenario for the final validation study. Use a fixed, recorded master seed and derive a deterministic scenario/repetition seed from the master seed plus the canonical scenario ID and repetition index (for example, SHA-256 over a versioned, unambiguous serialization). Separate the outer data-generation stream from the inner bootstrap stream. Record generator version, bootstrap algorithm ID, scenario ID, seed derivation version, all configuration values, software/runtime versions, code commit and output hashes. Publish the per-scenario coverage numerator/denominator, mean width, bias, achieved ICC and Monte Carlo standard error. A changed generator or scenario definition creates a new simulation-plan version and requires a rerun; do not compare selectively chosen scenarios.
+where all Z_c, E_cq, E_cq0 and E_cq1 are independent standard normal variates, except for the explicitly shared terms below:
 
-**Coverage acceptance rule.** For each scenario used to support confirmatory inference, calculate a two-sided 95% Wilson score interval for the empirical coverage proportion. A scenario passes only if (a) its observed coverage is between 0.93 and 0.97 inclusive and (b) the entire Wilson interval lies inside [0.93, 0.97]. If either condition fails, or the Wilson interval overlaps either tolerance boundary, increase that scenario to 50,000 outer datasets using the preregistered continuation of its seed sequence. Recalculate the interval once at that fixed maximum. If it still does not meet both conditions, classify that scenario as **not validated** and retain the relevant cluster-size/dependence regime restriction. Do not average passing and failing scenarios into a single coverage score, and do not use a favorable aggregate to override a failed regime. Report MCSE; at p=0.95 and 10,000 replications its approximate value is 0.218 percentage points. Report bias and mean interval width as mandatory diagnostics; neither can override a coverage failure. Any post hoc change to the matrix, generator or acceptance rule must be labeled exploratory and cannot establish confirmatory eligibility.
+\[
+U_{cq0}=\sqrt{\rho_p}E_{cq}+\sqrt{1-\rho_p}E_{cq0},\quad
+U_{cq1}=\sqrt{\rho_p}E_{cq}+\sqrt{1-\rho_p}E_{cq1}.
+\]
 
-The cluster-count tiers remain operational warnings, not universal statistical laws. Confirmatory eligibility is specific to the simulated regime that passed and to the stated sampling assumptions; interpolation to an untested regime must be justified and otherwise remains restricted.
+Set sigma_e=1. The common cluster intercept creates within-cluster dependence. The shared query innovation creates paired-arm dependence. The three latent paired-residual correlation levels are exactly rho_p=0.25, 0.75, 0.95; report the achieved Pearson correlation on the bounded Y scale as a diagnostic, not as a replacement for these latent settings.
+
+For each scenario, solve alpha_0 by bisection so that the marginal mean of arm 0 equals its declared control mean. Solve sigma_c >= 0 by bisection so that the observed-scale within-cluster ICC in arm 0 equals its target. Define that ICC as Var_Z(E_U[Y|Z]) / Var_(Z,U)(Y). Evaluate both expectations with 64-point Gauss-Hermite quadrature, using the same documented node/weight normalization and double-precision arithmetic in every implementation. Use a fixed bisection tolerance of 1e-8 on ICC and a maximum of 200 iterations. If the target cannot be bracketed on sigma_c in [0,8], mark the scenario not estimable and do not substitute another generator. Solve alpha_1 by the same quadrature/bisection procedure to target treatment mean mu_1=mu_0+Delta. All declared means are chosen so that mu_1 is in [0.01,0.99]; no clipping or truncation of generated Y values is permitted. The logistic transform itself supplies the [0,1] bound. Report achieved means, achieved ICC, achieved bounded-scale arm correlation and calibration residuals for every scenario.
+
+This generator validates continuous bounded metric-like outcomes under a shared random-intercept dependence model. It does not validate binary qrels, arbitrary beta distributions, heavy-tailed cluster effects, multiple random-effect levels or every possible retrieval metric distribution. Those remain outside the validated envelope unless added in a separately versioned study.
+
+**B. Fixed cluster-size and query-allocation rules**
+
+A scenario's n is the number of independently generated clusters per membership-signature group. Do not count queries as independent clusters. Use these exact query counts per cluster:
+
+- equal-4: every cluster has 4 queries.
+- moderate: for cluster index i starting at zero, use the repeating vector [2, 3, 4, 5, 6].
+- high: for n=2 use [1, 5]; for n>=5 use the repeating vector [1, 1, 1, 1, 5].
+
+For a repeating vector, take its first n entries and repeat from the beginning as needed. These are deterministic allocations, not random draws. Report the realized mean, standard deviation and coefficient of variation of cluster query counts. The labels moderate/high are names for these fixed patterns, not claims that the CV is exactly 0.5/1.0 for every n.
+
+For a one-stratum signature, all queries belong to stratum A. For two disjoint signatures, group A clusters contain only stratum A and group B clusters contain only stratum B, with n clusters in each group. For the crossed signature, every cluster contains both A and B queries; assign the first ceil(m_c/2) queries to A and the remainder to B. For the 4:1 imbalance stress case, assign query rows deterministically by cluster index and within-cluster query index to produce an A:B query-count ratio as close as possible to 4:1; publish the exact allocation manifest and reject any generated allocation whose ratio differs from 4:1 by more than one query. Use fixed observed query-share weights in every bootstrap replicate. The same generated query identities, cluster IDs, strata and outcomes are used for both arms.
+
+**C. Bounded 24-scenario matrix**
+
+Run exactly the following 24 scenarios. The first 16 form the core size-by-dependence grid. The final eight are targeted stress cases; they deliberately test selected interactions rather than the unrestricted Cartesian product of every factor.
+
+| IDs | n clusters per signature group | Target ICC | Cluster/query pattern | Signature / strata | Control mean | rho_p | Treatment effect Delta |
+|---|---:|---:|---|---|---:|---:|---:|
+| S01-S08 | 2, 3, 5, 10, 15, 20, 30, 50 respectively | 0.00 | equal-4 | one signature, one stratum | 0.50 | 0.75 | 0.00 |
+| S09-S16 | 2, 3, 5, 10, 15, 20, 30, 50 respectively | 0.30 | equal-4 | one signature, one stratum | 0.50 | 0.75 | 0.00 |
+| S17 | 2 | 0.60 | high | two disjoint signatures; balanced shares | 0.50 | 0.75 | 0.00 |
+| S18 | 5 | 0.60 | high | two disjoint signatures; balanced shares | 0.50 | 0.75 | 0.00 |
+| S19 | 10 | 0.60 | high | crossed A/B signature; 4:1 shares | 0.50 | 0.75 | 0.00 |
+| S20 | 20 | 0.60 | high | crossed A/B signature; 4:1 shares | 0.50 | 0.75 | 0.00 |
+| S21 | 5 | 0.10 | moderate | one signature, one stratum | 0.50 | 0.75 | +0.05 |
+| S22 | 20 | 0.10 | exactly 8 queries/cluster | one signature, one stratum | 0.50 | 0.75 | -0.05 |
+| S23 | 10 | 0.30 | equal-4 | one signature, one stratum | 0.05 | 0.25 | 0.00 |
+| S24 | 10 | 0.30 | equal-4 | one signature, one stratum | 0.95 | 0.95 | 0.00 |
+
+In S22, exactly eight means eight, not a range. The S17-S20 signature groups each contain n independently generated clusters; where two disjoint groups are specified, the total cluster count is 2n. The 4:1 crossed allocation is constructed at query level while preserving every cluster's shared identity across both strata.
+
+This design covers all eight cluster-count levels at ICC 0 and 0.30, adds high-dependence and crossed/imbalanced stress cases, varies query counts, and includes near-boundary control means, paired-arm dependence and nonzero paired effects. It does not estimate every interaction. Confirmatory interpretation is restricted to the tested scenario and its exact design settings; do not interpolate to untested combinations merely because neighboring cells passed.
+
+**D. Replications, random-number generation and stream derivation**
+
+Run 10,000 outer datasets for each of S01-S24 (240,000 total). For each outer dataset, calculate the paired percentile interval using 10,000 inner bootstrap replicates, the existing membership-signature resampling rule and Hyndman-Fan type 7 quantiles. If a scenario requires extension under the rule below, continue that scenario to 50,000 outer datasets (maximum 1,200,000 outer datasets across all 24 scenarios). Do not reduce replicate counts to fit a time budget; partition by scenario and repetition range if parallel execution is needed.
+
+Pin the simulation environment to Python 3.12.x and NumPy 2.2.6. Use NumPy PCG64DXSM as the sole simulation bit generator. Do not use default_rng, global random state, SeedSequence.spawn, or implementation-dependent distribution samplers. Obtain raw 64-bit words from PCG64DXSM.random_raw; convert each word to an open-interval 53-bit uniform as u=((word >> 11)+0.5)/2^53. Generate standard normals only with the specified Box-Muller transform, consuming uniforms in pairs: sqrt(-2*ln(u1))*cos(2*pi*u2); discard the paired sine value. Use the same implementation for calibration checks and outcome generation. Pin NumPy, Python patch version, operating-system image and quadrature-node file hash in the run manifest.
+
+Use master seed 20261231. For each stream, derive a 128-bit integer seed as the first 16 bytes, interpreted big-endian, of SHA-256 over the UTF-8 bytes of this exact canonical string:
+VAL008-SIM-v1|<scenario_id>|<outer_replication>|<stream_label>
+where scenario_id is S01 through S24, outer_replication is a zero-based decimal integer with no leading zeroes, and stream_label is exactly outer-dgp or inner-bootstrap. Initialize a fresh PCG64DXSM instance from that integer for each stream. The outer DGP stream and inner bootstrap stream must never share state. Record the canonical string, derived seed, first and last raw words, generator/version, scenario configuration and code commit for each replication partition. This makes a replication independently reproducible and safely parallelizable.
+
+**E. Coverage decision and reporting**
+
+For each scenario, estimate coverage of the nominal two-sided 95% percentile interval against the known generator-level target parameter. Report coverage numerator/denominator, empirical coverage, the two-sided 95% Wilson score interval, Monte Carlo standard error, bias, mean interval width, achieved ICC, achieved arm correlation, calibration residuals, cluster-size summary, scenario ID, seeds, versions, runtime, commit and output hashes.
+
+A scenario passes only if (a) empirical coverage is within [0.93, 0.97] inclusive and (b) the entire two-sided 95% Wilson interval lies inside [0.93, 0.97]. If either condition fails or the Wilson interval touches/crosses either tolerance boundary, extend only that scenario to 50,000 outer datasets using the same canonical seed rule and the next replication indices. Apply the same rule once at 50,000. If it still fails or is inconclusive, mark the scenario not validated and retain the corresponding cluster-count/dependence/design restriction. Never average scenarios to hide a failure. Report MCSE; at p=0.95 and 10,000 outer replications it is approximately 0.218 percentage points. Bias and mean width are mandatory diagnostics and cannot override a coverage failure.
+
+A clean-environment rerun must reproduce the per-replication outputs and aggregate hashes from the recorded commit and configuration. Any change to the generator, scenario table, seed derivation, RNG, quadrature, bootstrap method or decision rule creates a new simulation-plan version and requires a full rerun. No simulation study has yet been run; this section defines the future validation requirement only.
 
 ### 3.2 Replications and interval
 
