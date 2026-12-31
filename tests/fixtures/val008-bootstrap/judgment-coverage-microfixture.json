@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Synthetic fixture distinguishing judged-negative blocks from unjudged blocks and qrels-relative from corpus-wide recall.",
+  "query_id": "q-coverage-01",
+  "course_release_id": "synthetic-course-v1",
+  "qrels": {
+    "version": "synthetic-qrels-v1",
+    "hash": "sha256:synthetic-fixture-only",
+    "completeness": "pooled",
+    "judged_block_ids": [
+      "A",
+      "B"
+    ],
+    "relevant_block_ids": [
+      "A"
+    ]
+  },
+  "rankings": {
+    "judged_only_top_k": [
+      "A",
+      "B"
+    ],
+    "contains_unjudged_top_k": [
+      "A",
+      "C"
+    ]
+  },
+  "expected": {
+    "block_A": "judged_relevant",
+    "block_B": "judged_non_relevant",
+    "block_C": "unjudged_unknown",
+    "judged_only_ranking": "valid_for_qrels_relative_metrics",
+    "unjudged_ranking": "reject_until_C_is_judged",
+    "recall_label": "qrels_relative_Recall@k_not_corpus_wide"
+  }
+}
