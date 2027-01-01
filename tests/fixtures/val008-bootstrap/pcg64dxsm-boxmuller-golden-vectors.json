@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "fixture_id": "VAL008-PCG64DXSM-BOXMULLER-001",
-  "purpose": "Golden vectors for SHA-256 outer-stream seed derivation, NumPy PCG64DXSM raw uint64 output, raw-word-to-53-bit-uniform conversion, Box-Muller cosine normal output, and binary-uniform cursor placement.",
+  "purpose": "Golden vectors for SHA-256 outer-stream seed derivation, NumPy PCG64DXSM raw uint64 output, raw-word-to-52-bit-open-interval-uniform conversion, Box-Muller cosine normal output, and binary-uniform cursor placement.",
   "reference_authoring_environment": {
     "python": "3.13.5",
     "numpy": "2.3.5",
