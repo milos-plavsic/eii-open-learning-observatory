@@ -158,7 +158,8 @@
           "expected": "0.35165964930347637"
         }
       ],
-      "raw_word_cursor_after_cluster_prefix": 14
+      "raw_word_cursor_after_cluster_prefix": 14,
+      "raw_uint64_be_sha256": "014c7128a6551aeb0b961d2ee484c28e10b11311ac6f36f1ccfd6a667831dccc"
     },
     {
       "vector_id": "S23-outer-dgp-binary-prefix-0",
@@ -272,7 +273,8 @@
           "expected": "0.20962203888917214"
         }
       ],
-      "raw_word_cursor_after_binary_query": 10
+      "raw_word_cursor_after_binary_query": 10,
+      "raw_uint64_be_sha256": "a38986d66c84bec1b7775afcbd0d0af958aeab15655cdc6ff2d1483dc1f4b99d"
     }
   ],
   "required_assertions": [
