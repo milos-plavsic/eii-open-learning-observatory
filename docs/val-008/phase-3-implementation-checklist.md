@@ -70,6 +70,8 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Add a report format containing point estimates, lower/upper limits, paired deltas, sample sizes and provenance.
 - [ ] Clearly distinguish the exact finite-benchmark score from conditional superpopulation sampling uncertainty.
 - [ ] Record the eligible query-cluster frame, selection procedure and exchangeability/probability-sampling assumptions; label purposive-sample intervals as model-based stability analysis.
+- [ ] For the confirmatory uniform-bootstrap branch, require SRSWOR within each mutually exclusive membership-signature group and verify common pi_g=n_g/N_g; retain frame hash, N_g, n_g, seed and selection trace.
+- [ ] Fail closed for unequal/unknown inclusion probabilities, PPS or nonresponse/replacement that breaks equal probability; do not silently ignore weights or pass such samples to the unweighted uniform bootstrap.
 - [ ] Record whether fixed stratum weights are observed benchmark shares or independently sourced, preregistered target-population shares.
 - [ ] Fail closed when any evaluated top-k item is unjudged.
 - [ ] Distinguish judged-negative from unjudged in the qrels model.
@@ -86,7 +88,8 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Define subject, level, language and course inclusion criteria before collection.
 - [ ] Snapshot course materials and record release IDs, hashes, language, licence/permission and collection date.
 - [ ] Define an eligible information-need-cluster frame within selected course/strata before system evaluation.
-- [ ] Select eligible query clusters using a documented probability procedure where feasible; record selection probabilities, non-response/replacement and frame sizes.
+- [ ] For the confirmatory branch, select clusters by SRSWOR within each predeclared signature group; record N_g, n_g, common pi_g=n_g/N_g and the auditable random selection trace.
+- [ ] Reject PPS/unequal-probability or nonresponse-altered samples for the current confirmatory uniform bootstrap; route purposive samples only to the separately labelled model-based stability branch when exchangeability is defensible.
 - [ ] Record when the sample is purposive/convenience and restrict bootstrap claims to model-based stability intervals.
 - [ ] Define query-elicitation sources and prevent use of test queries in system tuning.
 - [ ] Create stable query IDs, strata and dependency cluster IDs; keep translations/paraphrases of one information need in the same cluster even when they cross strata.
