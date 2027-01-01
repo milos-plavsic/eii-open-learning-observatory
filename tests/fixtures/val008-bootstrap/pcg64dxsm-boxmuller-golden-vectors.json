@@ -1,0 +1,287 @@
+{
+  "schema_version": "1.0",
+  "fixture_id": "VAL008-PCG64DXSM-BOXMULLER-001",
+  "purpose": "Golden vectors for SHA-256 outer-stream seed derivation, NumPy PCG64DXSM raw uint64 output, raw-word-to-53-bit-uniform conversion, Box-Muller cosine normal output, and binary-uniform cursor placement.",
+  "reference_authoring_environment": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "note": "The vectors were captured in the authoring environment shown here. The target simulation environment is Python 3.12.10 and NumPy 2.2.6. The pinned target environment must run CI-49 against these vectors before the simulation protocol is accepted; do not rewrite expected values to make a failing environment pass."
+  },
+  "rng_contract": {
+    "bit_generator": "numpy.random.PCG64DXSM",
+    "initialization": "numpy.random.PCG64DXSM(seed_int)",
+    "raw_method": "bit_generator.random_raw(count)",
+    "canonical_seed_format": "VAL008-SIM-v1|master=20261231|<scenario_id>|<outer_replication>|outer-dgp",
+    "seed_derivation": "seed_int = int.from_bytes(SHA256(canonical_seed_utf8).digest()[:16], 'big')",
+    "uniform_conversion": "u53 = raw_uint64 >> 11; u = (u53 + 0.5) / 2^53",
+    "normal_transform": "z = sqrt(-2 * ln(u1)) * cos(2*pi*u2); discard the sine variate",
+    "numeric_comparison": "Compare raw uint64 words and u53 integer mantissas exactly; compare uniform and normal float values with absolute tolerance 1e-15.",
+    "no_generator_distribution_helpers": true
+  },
+  "vectors": [
+    {
+      "vector_id": "S09-outer-dgp-prefix-0",
+      "scenario_id": "S09",
+      "outer_replication": 0,
+      "outcome_family": "continuous-logistic-normal",
+      "purpose": "First cluster in S09: one cluster intercept and two query innovation triples, in canonical draw order. This is a prefix of the scenario stream.",
+      "canonical_seed_input": "VAL008-SIM-v1|master=20261231|S09|0|outer-dgp",
+      "seed_sha256": "a8ca2f30cc556d36c0a7f85098b32e02bed3fe4d71bb632c0dba5c26a2b38933",
+      "seed_int_hex": "0xa8ca2f30cc556d36c0a7f85098b32e02",
+      "raw_word_count": 14,
+      "raw_uint64_hex": [
+        "0x99d86f2c7e0693b1",
+        "0x73308efb785d7c23",
+        "0x8ff0f3f5e1d4eabd",
+        "0xdcacbac0a1febaae",
+        "0x9575dcbfe219dae5",
+        "0xb5366b7dc64f14fb",
+        "0x4273c840e42f6415",
+        "0x03af71fb6269ed63",
+        "0x00a944e78cb6fd47",
+        "0x2dce4b6759aacb57",
+        "0xa002526b78245c2b",
+        "0x7324e59d181076db",
+        "0xe78065fea4310f8d",
+        "0x1b48fc772bc1aa7a"
+      ],
+      "u53_mantissas": [
+        5412955429519570,
+        4052876623023023,
+        5064481532820125,
+        7764301621510103,
+        5258670312801083,
+        6375850760522210,
+        2338081547781612,
+        129666126728509,
+        23264175953631,
+        1611649650472281,
+        5629818660914315,
+        4051273865429518,
+        8145236896548385,
+        960009192437813
+      ],
+      "uniforms": [
+        "0.60095877491223804",
+        "0.44995969428452115",
+        "0.56227040055258093",
+        "0.8620106430334955",
+        "0.58382968601845375",
+        "0.70786163159055726",
+        "0.25957919677983693",
+        "0.014395831940795467",
+        "0.0025828423792652599",
+        "0.17892905495834127",
+        "0.62503543018114405",
+        "0.44978175244620094",
+        "0.90430295435743724",
+        "0.10658243092962633"
+      ],
+      "box_muller_cosine_normals": [
+        "-0.95971462019504217",
+        "0.69441082589887382",
+        "-0.27147931579845258",
+        "1.6356583682635681",
+        "1.4908634650443908",
+        "-0.92161976957342739",
+        "0.35165964930347637"
+      ],
+      "expected_draws": [
+        {
+          "name": "cluster-0001.Z",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            0,
+            1
+          ],
+          "normal_index": 0,
+          "expected": "-0.95971462019504217"
+        },
+        {
+          "name": "cluster-0001.query-0001.E_cq",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            2,
+            3
+          ],
+          "normal_index": 1,
+          "expected": "0.69441082589887382"
+        },
+        {
+          "name": "cluster-0001.query-0001.E_cq0",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            4,
+            5
+          ],
+          "normal_index": 2,
+          "expected": "-0.27147931579845258"
+        },
+        {
+          "name": "cluster-0001.query-0001.E_cq1",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            6,
+            7
+          ],
+          "normal_index": 3,
+          "expected": "1.6356583682635681"
+        },
+        {
+          "name": "cluster-0001.query-0002.E_cq",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            8,
+            9
+          ],
+          "normal_index": 4,
+          "expected": "1.4908634650443908"
+        },
+        {
+          "name": "cluster-0001.query-0002.E_cq0",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            10,
+            11
+          ],
+          "normal_index": 5,
+          "expected": "-0.92161976957342739"
+        },
+        {
+          "name": "cluster-0001.query-0002.E_cq1",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            12,
+            13
+          ],
+          "normal_index": 6,
+          "expected": "0.35165964930347637"
+        }
+      ],
+      "raw_word_cursor_after_cluster_prefix": 14
+    },
+    {
+      "vector_id": "S23-outer-dgp-binary-prefix-0",
+      "scenario_id": "S23",
+      "outer_replication": 0,
+      "outcome_family": "binary-logistic",
+      "purpose": "First cluster/query prefix in S23: one cluster intercept, the query's three normal innovations, then the control and treatment Bernoulli uniforms.",
+      "canonical_seed_input": "VAL008-SIM-v1|master=20261231|S23|0|outer-dgp",
+      "seed_sha256": "409ae124029c2c679abb807ac4f8e56d16e3828d48c5036d63f2d059d13bd263",
+      "seed_int_hex": "0x409ae124029c2c679abb807ac4f8e56d",
+      "raw_word_count": 10,
+      "raw_uint64_hex": [
+        "0xe8c93250c9854194",
+        "0x12ae324a970318fc",
+        "0x637b3e4769668cac",
+        "0xe4d1e569396e0ddc",
+        "0x7482504f2694f497",
+        "0x0246548b50164739",
+        "0x34b53d92e30288d9",
+        "0xb541a9f4265d97ec",
+        "0xf37744de9a2d537c",
+        "0x35a9ca398cc1f76c"
+      ],
+      "u53_mantissas": [
+        8190426567225512,
+        657260075475043,
+        3500191263829201,
+        8050884741639617,
+        4099297341919902,
+        80034860237512,
+        1854496856367185,
+        6377396123257778,
+        8566194627102122,
+        1888107472459838
+      ],
+      "uniforms": [
+        "0.9093200156435346",
+        "0.072970526895926147",
+        "0.38859929316950054",
+        "0.89382776087716587",
+        "0.45511342937841787",
+        "0.0088856544608342802",
+        "0.20589051090338212",
+        "0.70803320131959979",
+        "0.95103865084290828",
+        "0.20962203888917214"
+      ],
+      "box_muller_cosine_normals": [
+        "0.39099220011637337",
+        "1.0801660309602821",
+        "1.2528027817041489",
+        "-0.46338421939461738"
+      ],
+      "expected_draws": [
+        {
+          "name": "cluster-0001.Z",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            0,
+            1
+          ],
+          "normal_index": 0,
+          "expected": "0.39099220011637337"
+        },
+        {
+          "name": "cluster-0001.query-0001.E_cq",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            2,
+            3
+          ],
+          "normal_index": 1,
+          "expected": "1.0801660309602821"
+        },
+        {
+          "name": "cluster-0001.query-0001.E_cq0",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            4,
+            5
+          ],
+          "normal_index": 2,
+          "expected": "1.2528027817041489"
+        },
+        {
+          "name": "cluster-0001.query-0001.E_cq1",
+          "kind": "standard_normal",
+          "raw_word_indices": [
+            6,
+            7
+          ],
+          "normal_index": 3,
+          "expected": "-0.46338421939461738"
+        },
+        {
+          "name": "cluster-0001.query-0001.V_cq0",
+          "kind": "uniform_53",
+          "raw_word_indices": [
+            8
+          ],
+          "uniform_index": 8,
+          "expected": "0.95103865084290828"
+        },
+        {
+          "name": "cluster-0001.query-0001.V_cq1",
+          "kind": "uniform_53",
+          "raw_word_indices": [
+            9
+          ],
+          "uniform_index": 9,
+          "expected": "0.20962203888917214"
+        }
+      ],
+      "raw_word_cursor_after_binary_query": 10
+    }
+  ],
+  "required_assertions": [
+    "Recompute each canonical seed SHA-256 and the 128-bit seed integer exactly.",
+    "Instantiate PCG64DXSM with that integer and compare every random_raw uint64 word exactly.",
+    "Compare each u53 mantissa exactly to raw_uint64 >> 11 and each uniform float to the stated formula.",
+    "Regenerate Box-Muller cosine outputs in the stated pair order; discard each sine output.",
+    "For S09, confirm the first seven normals consume exactly 14 raw words in the cluster-then-query order.",
+    "For S23, confirm four normals consume the first eight raw words and V_cq0/V_cq1 consume the next two raw words directly as uniforms, not as another normal pair.",
+    "Do not use NumPy Generator.normal, Generator.random, default_rng or distribution helpers in the oracle implementation."
+  ]
+}
