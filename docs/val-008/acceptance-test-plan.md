@@ -32,7 +32,7 @@ Status: specification of future acceptance tests. These tests are not yet implem
 | CI-15 | Metric coverage | All supported metric families and cutoffs supplied | Every declared metric/cutoff has a result; MRR names max_depth |
 | CI-16 | Finite values | NaN, infinity or invalid metric values supplied | Input rejected; no non-finite JSON output |
 | CI-17 | Configuration validation | Invalid confidence level, zero/negative replicas or missing seed | Input rejected |
-| CI-18 | Minimum replication policy | Replicates below 10,000 | Rejected for confirmatory reports or clearly marked exploratory; never silently treated as confirmatory |
+| CI-18 | Minimum replication policy for a single production benchmark report | Single-report production bootstrap with B below 10,000 | Rejected for a confirmatory production report or explicitly marked exploratory; does not apply to inner replicates in the nested coverage simulation, whose single frozen B is selected under CI-50 and reported separately from the production-report default |
 | CI-19 | Immutable inputs | Run inference then compare source objects | Source evaluation and comparison remain unchanged |
 | CI-20 | Point estimate agreement | Bootstrap report uses the same frozen query weights | Reported point estimate exactly matches existing aggregate metrics/delta |
 | CI-21 | Bounds | Randomized valid input | Lower limit <= point estimate <= upper limit and all values finite |
@@ -110,6 +110,10 @@ For each scenario report coverage numerator/denominator, empirical coverage, two
 
 | CI-52 | Equal-probability cluster sampling manifest | Construct two signature groups with frame sizes N_g and sampled sizes n_g using seeded SRSWOR | Every cluster in group g has pi_g=n_g/N_g; no duplicates in the initial sample; frame, seed, group counts and selection trace replay exactly; the uniform with-replacement bootstrap samples n_g clusters conditional on each observed group count |
 | CI-53 | Unequal-probability sampling fail-closed | Supply a PPS/unequal-pi manifest, an unknown-pi manifest and a post-selection nonresponse/replacement manifest that breaks equal probability | Confirmatory uniform cluster-bootstrap interval is refused with an explicit unsupported-design reason; known unequal weights are not silently ignored or treated as a design-based correction; only a separately specified and validated method may accept such a design |
+
+| CI-54 | Conditional signature-group query-mixture weighting | Two signature groups have different frame/sample fractions (e.g. N_A=100,n_A=10; N_B=10,n_B=10), different per-query outcomes and unequal query counts per cluster; freeze λ_{g|h}^{obs} | Compute query-weighted ratio means separately per group/stratum, then combine with original frozen λ and W_h in the point estimate and every replicate; verify the result is not pooled using n_g/N_g, N_g or resampled query counts; independently sourced preregistered target λ is honored only with provenance |
+| CI-55 | Superpopulation independence/exchangeability gate | Two nominal cluster IDs share an undeclared higher-level source/lesson/authoring dependency, then provide a declared independent-cluster fixture | Confirmatory interval is refused when residual dependence is undeclared/unmodelled; acceptance requires documented independence/exchangeability conditional on declared design variables or a separately validated higher-level resampling/model design |
+| CI-56 | Post-selection nonresponse and full-frame restart | A selected cluster refuses after SRSWOR; separately, apply the same preselection availability screen to every frame unit and perform a complete new draw | One-for-one post-selection replacement is refused and the original sample marked ineligible; restart passes only with a new full-frame screen, new immutable frame hash, discarded old sample, fresh seed and complete new SRSWOR before outcome/qrels/label/system-result inspection |
 
 ## Integration acceptance
 
