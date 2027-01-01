@@ -15,7 +15,7 @@
     "seed_derivation": "seed_int = int.from_bytes(SHA256(canonical_seed_utf8).digest()[:16], 'big')",
     "uniform_conversion": "u52 = raw_uint64 >> 12; u = (u52 + 0.5) / 2^52. The top 52 bits produce exactly representable binary64 midpoints strictly inside (0,1), including for the minimum and maximum mantissas.",
     "normal_transform": "z = sqrt(-2 * ln(u1)) * cos(2*pi*u2); discard the sine variate",
-    "numeric_comparison": "Compare raw uint64 words and u53 integer mantissas exactly; compare uniform and normal float values with absolute tolerance 1e-15.",
+    "numeric_comparison": "Compare raw uint64 words and u52 integer mantissas exactly; compare uniform and normal float values with absolute tolerance 1e-15.",
     "no_generator_distribution_helpers": true
   },
   "vectors": [
@@ -244,7 +244,7 @@
         },
         {
           "name": "cluster-0001.query-0001.V_cq0",
-          "kind": "uniform_53",
+          "kind": "uniform_52_open_interval",
           "raw_word_indices": [
             8
           ],
@@ -253,7 +253,7 @@
         },
         {
           "name": "cluster-0001.query-0001.V_cq1",
-          "kind": "uniform_53",
+          "kind": "uniform_52_open_interval",
           "raw_word_indices": [
             9
           ],
@@ -280,7 +280,7 @@
   "required_assertions": [
     "Recompute each canonical seed SHA-256 and the 128-bit seed integer exactly.",
     "Instantiate PCG64DXSM with that integer and compare every random_raw uint64 word exactly.",
-    "Compare each u52 mantissa exactly to raw_uint64 >> 11 and each uniform float to the stated formula.",
+    "Compare each u52 mantissa exactly to raw_uint64 >> 12 and each uniform float to the stated formula.",
     "Regenerate Box-Muller cosine outputs in the stated pair order; discard each sine output.",
     "For S09, confirm the first seven normals consume exactly 14 raw words in the cluster-then-query order.",
     "For S23, confirm four normals consume the first eight raw words and V_cq0/V_cq1 consume the next two raw words directly as uniforms, not as another normal pair.",
