@@ -73,7 +73,8 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] For the confirmatory uniform-bootstrap branch, require SRSWOR within each mutually exclusive membership-signature group and verify common pi_g=n_g/N_g; retain frame hash, N_g, n_g, seed and selection trace.
 - [ ] Freeze λ_{g|h} signature-group query-mass shares within each stratum (observed frozen query shares by default, or independently sourced preregistered target shares); compute group/stratum query-weighted ratio means separately and combine using the original λ and W_h in every replicate. Never derive group-mixture weights from n_g/N_g or resampled query counts.
 - [ ] Require independent/exchangeable cluster units within and across signature groups conditional on the declared course/release and design variables; refuse confirmatory inference when residual shared-source/lesson/authoring dependencies remain unmodelled, unless a separately validated higher-level design is used.
-- [ ] Fail closed for unequal/unknown inclusion probabilities, PPS or nonresponse/replacement that breaks equal probability; do not silently ignore weights or pass such samples to the unweighted uniform bootstrap.
+- [ ] Freeze each frame unit's planned membership signature before SRSWOR and require exact equality with the realized sorted query-strata signature after authoring but before qrels/labels/system outputs/outcomes; reject missing or extra strata without post-selection reassignment or splitting.
+- [ ] Fail closed for unequal/unknown inclusion probabilities within a signature group, within-group PPS or nonresponse/replacement that breaks within-group equal probability; allow different common pi_g values between groups under the frozen conditional-mixture target.
 - [ ] Prohibit one-for-one replacement after selection; allow restart only after the same documented eligibility/availability criteria, outreach/contact method and response window across the entire frame, a new frozen frame hash, discarding the whole previous draw, a fresh seed and full SRSWOR before outcomes are inspected.
 - [ ] Record whether fixed stratum weights are observed benchmark shares or independently sourced, preregistered target-population shares.
 - [ ] Fail closed when any evaluated top-k item is unjudged.
@@ -91,7 +92,7 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Define subject, level, language and course inclusion criteria before collection.
 - [ ] Snapshot course materials and record release IDs, hashes, language, licence/permission and collection date.
 - [ ] Define an eligible information-need-cluster frame within selected course/strata before system evaluation.
-- [ ] For the confirmatory branch, select clusters by SRSWOR within each predeclared signature group; record N_g, n_g, common pi_g=n_g/N_g and the auditable random selection trace.
+- [ ] For the confirmatory branch, select clusters by SRSWOR within each predeclared signature group; record N_g, n_g, common within-group pi_g=n_g/N_g and the auditable random selection trace; allow pi_g to differ between groups only under the frozen conditional-mixture estimand.
 - [ ] Reject PPS/unequal-probability or nonresponse-altered samples for the current confirmatory uniform bootstrap; route purposive samples only to the separately labelled model-based stability branch when exchangeability is defensible.
 - [ ] Record when the sample is purposive/convenience and restrict bootstrap claims to model-based stability intervals.
 - [ ] Define query-elicitation sources and prevent use of test queries in system tuning.
