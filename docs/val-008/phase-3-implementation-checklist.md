@@ -93,7 +93,7 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Snapshot course materials and record release IDs, hashes, language, licence/permission and collection date.
 - [ ] Define an eligible information-need-cluster frame within selected course/strata before system evaluation.
 - [ ] For the confirmatory branch, select clusters by SRSWOR within each predeclared signature group; record N_g, n_g, common within-group pi_g=n_g/N_g and the auditable random selection trace; allow pi_g to differ between groups only under the frozen conditional-mixture estimand.
-- [ ] Reject PPS/unequal-probability or nonresponse-altered samples for the current confirmatory uniform bootstrap; route purposive samples only to the separately labelled model-based stability branch when exchangeability is defensible.
+- [ ] Reject within-group PPS or unequal/unknown first-order inclusion probabilities within a signature group, and nonresponse-altered samples that break within-group equal probability; permit different common pi_g values between groups only under the frozen conditional-mixture target. Route purposive samples only to the separately labelled model-based stability branch when exchangeability is defensible.
 - [ ] Record when the sample is purposive/convenience and restrict bootstrap claims to model-based stability intervals.
 - [ ] Define query-elicitation sources and prevent use of test queries in system tuning.
 - [ ] Create stable query IDs, strata and dependency cluster IDs; keep translations/paraphrases of one information need in the same cluster even when they cross strata.
