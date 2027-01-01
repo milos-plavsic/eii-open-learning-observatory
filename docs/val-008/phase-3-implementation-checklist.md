@@ -71,7 +71,10 @@ Status: not implemented. Checkboxes are acceptance gates, not statements of comp
 - [ ] Clearly distinguish the exact finite-benchmark score from conditional superpopulation sampling uncertainty.
 - [ ] Record the eligible query-cluster frame, selection procedure and exchangeability/probability-sampling assumptions; label purposive-sample intervals as model-based stability analysis.
 - [ ] For the confirmatory uniform-bootstrap branch, require SRSWOR within each mutually exclusive membership-signature group and verify common pi_g=n_g/N_g; retain frame hash, N_g, n_g, seed and selection trace.
+- [ ] Freeze λ_{g|h} signature-group query-mass shares within each stratum (observed frozen query shares by default, or independently sourced preregistered target shares); compute group/stratum query-weighted ratio means separately and combine using the original λ and W_h in every replicate. Never derive group-mixture weights from n_g/N_g or resampled query counts.
+- [ ] Require independent/exchangeable cluster units within and across signature groups conditional on the declared course/release and design variables; refuse confirmatory inference when residual shared-source/lesson/authoring dependencies remain unmodelled, unless a separately validated higher-level design is used.
 - [ ] Fail closed for unequal/unknown inclusion probabilities, PPS or nonresponse/replacement that breaks equal probability; do not silently ignore weights or pass such samples to the unweighted uniform bootstrap.
+- [ ] Prohibit one-for-one replacement after selection; allow restart only after a uniform eligibility/availability screen of the entire frame, a new frozen frame hash, discarding the whole previous draw, a fresh seed and full SRSWOR before outcomes are inspected.
 - [ ] Record whether fixed stratum weights are observed benchmark shares or independently sourced, preregistered target-population shares.
 - [ ] Fail closed when any evaluated top-k item is unjudged.
 - [ ] Distinguish judged-negative from unjudged in the qrels model.
