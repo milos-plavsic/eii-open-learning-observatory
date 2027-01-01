@@ -7,5 +7,6 @@ All values in this directory are synthetic and exist only as implementation test
 - judgment-coverage-microfixture.json distinguishes judged-negative from unjudged blocks and labels pooled recall as qrels-relative.
 - cross-stratum-cluster-microfixture.json ensures translated query families are resampled as whole clusters across language strata.
 - rng-rejection-boundary-vectors.json fixes the strict randbelow acceptance boundary.
+- dgp-shared-cluster-intercept-vectors.json fixes the generator-level shared cluster intercept, query innovation order, paired-arm transforms and binary draw decisions using injected deterministic variates.
 
 These fixtures do not mean bootstrap code or acceptance tests have been implemented. The required tests are specified in docs/val-008/acceptance-test-plan.md.
