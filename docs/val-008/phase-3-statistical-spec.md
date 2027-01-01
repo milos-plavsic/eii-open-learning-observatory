@@ -189,7 +189,7 @@ A clean-environment rerun must reproduce the per-replication outputs and aggrega
 
 The production bootstrap RNG is python-mt19937-random53-randbelow-v1 as specified above and in the implementation checklist. The simulation's outer DGP uses PCG64DXSM; its inner bootstrap deliberately uses the production Python MT19937 contract. These are separate, domain-separated streams and must not be conflated.
 
-Initial confirmatory default:
+Initial confirmatory default for a **single production benchmark report** (not the nested coverage simulation in §3.1):
 - 10,000 bootstrap replicates;
 - 95% two-sided percentile interval;
 - explicit integer seed required;
