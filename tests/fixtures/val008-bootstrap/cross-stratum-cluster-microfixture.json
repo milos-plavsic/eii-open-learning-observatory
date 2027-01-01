@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Synthetic fixture for keeping translated/paraphrased query families intact when cluster members span language/query strata.",
+  "synthetic_only": true,
+  "strata": [
+    "sr/factual",
+    "en/factual"
+  ],
+  "clusters": [
+    {
+      "cluster_id": "water-cycle-family-1",
+      "stratum_membership_signature": [
+        "en/factual",
+        "sr/factual"
+      ],
+      "queries": [
+        {
+          "query_id": "sr-water-1",
+          "stratum": "sr/factual"
+        },
+        {
+          "query_id": "en-water-1",
+          "stratum": "en/factual"
+        }
+      ]
+    },
+    {
+      "cluster_id": "water-cycle-family-2",
+      "stratum_membership_signature": [
+        "en/factual",
+        "sr/factual"
+      ],
+      "queries": [
+        {
+          "query_id": "sr-water-2",
+          "stratum": "sr/factual"
+        },
+        {
+          "query_id": "en-water-2",
+          "stratum": "en/factual"
+        }
+      ]
+    },
+    {
+      "cluster_id": "sr-foundation-1",
+      "stratum_membership_signature": [
+        "sr/factual"
+      ],
+      "queries": [
+        {
+          "query_id": "sr-foundation-1",
+          "stratum": "sr/factual"
+        }
+      ]
+    },
+    {
+      "cluster_id": "sr-foundation-2",
+      "stratum_membership_signature": [
+        "sr/factual"
+      ],
+      "queries": [
+        {
+          "query_id": "sr-foundation-2",
+          "stratum": "sr/factual"
+        }
+      ]
+    },
+    {
+      "cluster_id": "en-foundation-1",
+      "stratum_membership_signature": [
+        "en/factual"
+      ],
+      "queries": [
+        {
+          "query_id": "en-foundation-1",
+          "stratum": "en/factual"
+        }
+      ]
+    },
+    {
+      "cluster_id": "en-foundation-2",
+      "stratum_membership_signature": [
+        "en/factual"
+      ],
+      "queries": [
+        {
+          "query_id": "en-foundation-2",
+          "stratum": "en/factual"
+        }
+      ]
+    }
+  ],
+  "observed_query_shares": {
+    "sr/factual": 0.5,
+    "en/factual": 0.5
+  },
+  "draw_example": {
+    "groups": [
+      {
+        "signature": [
+          "en/factual",
+          "sr/factual"
+        ],
+        "selected_cluster_ids": [
+          "water-cycle-family-2",
+          "water-cycle-family-2"
+        ]
+      },
+      {
+        "signature": [
+          "sr/factual"
+        ],
+        "selected_cluster_ids": [
+          "sr-foundation-1",
+          "sr-foundation-2"
+        ]
+      },
+      {
+        "signature": [
+          "en/factual"
+        ],
+        "selected_cluster_ids": [
+          "en-foundation-1",
+          "en-foundation-1"
+        ]
+      }
+    ],
+    "required_query_multiplicity": {
+      "sr-water-2": 2,
+      "en-water-2": 2,
+      "sr-foundation-1": 1,
+      "sr-foundation-2": 1,
+      "en-foundation-1": 2
+    }
+  },
+  "required_contracts": [
+    "The water-cycle-family-2 cluster is selected twice as one whole unit.",
+    "Both sr-water-2 and en-water-2 receive multiplicity two.",
+    "No cluster is split by language stratum.",
+    "Both arms use exactly these same query/cluster multiplicities.",
+    "Within-stratum metric estimates are combined using the predeclared 0.5/0.5 weights."
+  ]
+}

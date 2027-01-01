@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Synthetic deterministic oracle for the strict 53-bit randbelow rejection boundary.",
+  "algorithm": "python-mt19937-random53-randbelow-v1",
+  "N": 9007199254740992,
+  "requested_range_n": 10,
+  "limit": 9007199254740990,
+  "vectors": [
+    {
+      "u": 9007199254740989,
+      "expected": "accept",
+      "result": 9,
+      "reason": "limit - 1 is the last accepted value"
+    },
+    {
+      "u": 9007199254740990,
+      "expected": "reject",
+      "reason": "u == limit must be rejected"
+    },
+    {
+      "u": 9007199254740991,
+      "expected": "reject",
+      "reason": "u == N - 1 is above the acceptance limit"
+    },
+    {
+      "u": 0,
+      "expected": "accept",
+      "result": 0,
+      "reason": "lower boundary is accepted"
+    }
+  ],
+  "required_contract": "Accept exactly the integer range [0, limit); reject every u >= limit."
+}

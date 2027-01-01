@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Synthetic fixture for preserving complete clusters, duplicate cluster draws and fixed stratum weights.",
+  "estimand": "query_weighted_mean_with_fixed_original_stratum_weights",
+  "strata": [
+    {
+      "stratum": "sr",
+      "original_query_count": 3,
+      "original_cluster_count": 2,
+      "fixed_query_weight": 0.75,
+      "clusters": [
+        {
+          "cluster_id": "sr-objective-a",
+          "query_ids": [
+            "sr-q1",
+            "sr-q2"
+          ]
+        },
+        {
+          "cluster_id": "sr-objective-b",
+          "query_ids": [
+            "sr-q3"
+          ]
+        }
+      ]
+    },
+    {
+      "stratum": "en",
+      "original_query_count": 1,
+      "original_cluster_count": 1,
+      "fixed_query_weight": 0.25,
+      "clusters": [
+        {
+          "cluster_id": "en-objective-a",
+          "query_ids": [
+            "en-q1"
+          ]
+        }
+      ]
+    }
+  ],
+  "required_contracts": [
+    "A selected cluster contributes every query in that cluster.",
+    "Selecting one cluster twice duplicates every query in that cluster twice.",
+    "The sr and en stratum weights remain 0.75 and 0.25 in every replicate.",
+    "The single-cluster en stratum is non-estimable under within-stratum cluster bootstrap; implementation must not silently fall back to query bootstrap."
+  ]
+}
