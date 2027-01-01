@@ -13,7 +13,7 @@
     "raw_method": "bit_generator.random_raw(count)",
     "canonical_seed_format": "VAL008-SIM-v1|master=20261231|<scenario_id>|<outer_replication>|outer-dgp",
     "seed_derivation": "seed_int = int.from_bytes(SHA256(canonical_seed_utf8).digest()[:16], 'big')",
-    "uniform_conversion": "u53 = raw_uint64 >> 11; u = (u53 + 0.5) / 2^53",
+    "uniform_conversion": "u52 = raw_uint64 >> 12; u = (u52 + 0.5) / 2^52. The top 52 bits produce exactly representable binary64 midpoints strictly inside (0,1), including for the minimum and maximum mantissas.",
     "normal_transform": "z = sqrt(-2 * ln(u1)) * cos(2*pi*u2); discard the sine variate",
     "numeric_comparison": "Compare raw uint64 words and u53 integer mantissas exactly; compare uniform and normal float values with absolute tolerance 1e-15.",
     "no_generator_distribution_helpers": true
@@ -45,46 +45,30 @@
         "0xe78065fea4310f8d",
         "0x1b48fc772bc1aa7a"
       ],
-      "u53_mantissas": [
-        5412955429519570,
-        4052876623023023,
-        5064481532820125,
-        7764301621510103,
-        5258670312801083,
-        6375850760522210,
-        2338081547781612,
-        129666126728509,
-        23264175953631,
-        1611649650472281,
-        5629818660914315,
-        4051273865429518,
-        8145236896548385,
-        960009192437813
-      ],
       "uniforms": [
-        "0.60095877491223804",
-        "0.44995969428452115",
-        "0.56227040055258093",
-        "0.8620106430334955",
-        "0.58382968601845375",
-        "0.70786163159055726",
-        "0.25957919677983693",
-        "0.014395831940795467",
-        "0.0025828423792652599",
-        "0.17892905495834127",
-        "0.62503543018114405",
-        "0.44978175244620094",
-        "0.90430295435743724",
-        "0.10658243092962633"
+        "0.60095877491223815",
+        "0.44995969428452109",
+        "0.56227040055258082",
+        "0.86201064303349539",
+        "0.58382968601845364",
+        "0.70786163159055737",
+        "0.25957919677983698",
+        "0.014395831940795412",
+        "0.0025828423792652044",
+        "0.17892905495834122",
+        "0.62503543018114394",
+        "0.449781752446201",
+        "0.90430295435743713",
+        "0.10658243092962627"
       ],
       "box_muller_cosine_normals": [
-        "-0.95971462019504217",
-        "0.69441082589887382",
-        "-0.27147931579845258",
+        "-0.95971462019504172",
+        "0.69441082589887326",
+        "-0.27147931579845264",
         "1.6356583682635681",
-        "1.4908634650443908",
-        "-0.92161976957342739",
-        "0.35165964930347637"
+        "1.4908634650443939",
+        "-0.92161976957342773",
+        "0.35165964930347671"
       ],
       "expected_draws": [
         {
@@ -95,7 +79,7 @@
             1
           ],
           "normal_index": 0,
-          "expected": "-0.95971462019504217"
+          "expected": "-0.95971462019504172"
         },
         {
           "name": "cluster-0001.query-0001.E_cq",
@@ -105,7 +89,7 @@
             3
           ],
           "normal_index": 1,
-          "expected": "0.69441082589887382"
+          "expected": "0.69441082589887326"
         },
         {
           "name": "cluster-0001.query-0001.E_cq0",
@@ -115,7 +99,7 @@
             5
           ],
           "normal_index": 2,
-          "expected": "-0.27147931579845258"
+          "expected": "-0.27147931579845264"
         },
         {
           "name": "cluster-0001.query-0001.E_cq1",
@@ -135,7 +119,7 @@
             9
           ],
           "normal_index": 4,
-          "expected": "1.4908634650443908"
+          "expected": "1.4908634650443939"
         },
         {
           "name": "cluster-0001.query-0002.E_cq0",
@@ -145,7 +129,7 @@
             11
           ],
           "normal_index": 5,
-          "expected": "-0.92161976957342739"
+          "expected": "-0.92161976957342773"
         },
         {
           "name": "cluster-0001.query-0002.E_cq1",
@@ -155,11 +139,27 @@
             13
           ],
           "normal_index": 6,
-          "expected": "0.35165964930347637"
+          "expected": "0.35165964930347671"
         }
       ],
       "raw_word_cursor_after_cluster_prefix": 14,
-      "raw_uint64_be_sha256": "014c7128a6551aeb0b961d2ee484c28e10b11311ac6f36f1ccfd6a667831dccc"
+      "raw_uint64_be_sha256": "014c7128a6551aeb0b961d2ee484c28e10b11311ac6f36f1ccfd6a667831dccc",
+      "u52_mantissas": [
+        2706477714759785,
+        2026438311511511,
+        2532240766410062,
+        3882150810755051,
+        2629335156400541,
+        3187925380261105,
+        1169040773890806,
+        64833063364254,
+        11632087976815,
+        805824825236140,
+        2814909330457157,
+        2025636932714759,
+        4072618448274192,
+        480004596218906
+      ]
     },
     {
       "vector_id": "S23-outer-dgp-binary-prefix-0",
@@ -183,34 +183,22 @@
         "0xf37744de9a2d537c",
         "0x35a9ca398cc1f76c"
       ],
-      "u53_mantissas": [
-        8190426567225512,
-        657260075475043,
-        3500191263829201,
-        8050884741639617,
-        4099297341919902,
-        80034860237512,
-        1854496856367185,
-        6377396123257778,
-        8566194627102122,
-        1888107472459838
-      ],
       "uniforms": [
-        "0.9093200156435346",
-        "0.072970526895926147",
-        "0.38859929316950054",
-        "0.89382776087716587",
-        "0.45511342937841787",
-        "0.0088856544608342802",
-        "0.20589051090338212",
-        "0.70803320131959979",
-        "0.95103865084290828",
-        "0.20962203888917214"
+        "0.90932001564353471",
+        "0.072970526895926091",
+        "0.38859929316950048",
+        "0.89382776087716576",
+        "0.45511342937841792",
+        "0.0088856544608343357",
+        "0.20589051090338206",
+        "0.7080332013195999",
+        "0.9510386508429084",
+        "0.20962203888917219"
       ],
       "box_muller_cosine_normals": [
-        "0.39099220011637337",
-        "1.0801660309602821",
-        "1.2528027817041489",
+        "0.3909922001163732",
+        "1.0801660309602814",
+        "1.2528027817041485",
         "-0.46338421939461738"
       ],
       "expected_draws": [
@@ -222,7 +210,7 @@
             1
           ],
           "normal_index": 0,
-          "expected": "0.39099220011637337"
+          "expected": "0.3909922001163732"
         },
         {
           "name": "cluster-0001.query-0001.E_cq",
@@ -232,7 +220,7 @@
             3
           ],
           "normal_index": 1,
-          "expected": "1.0801660309602821"
+          "expected": "1.0801660309602814"
         },
         {
           "name": "cluster-0001.query-0001.E_cq0",
@@ -242,7 +230,7 @@
             5
           ],
           "normal_index": 2,
-          "expected": "1.2528027817041489"
+          "expected": "1.2528027817041485"
         },
         {
           "name": "cluster-0001.query-0001.E_cq1",
@@ -261,7 +249,7 @@
             8
           ],
           "uniform_index": 8,
-          "expected": "0.95103865084290828"
+          "expected": "0.9510386508429084"
         },
         {
           "name": "cluster-0001.query-0001.V_cq1",
@@ -270,20 +258,33 @@
             9
           ],
           "uniform_index": 9,
-          "expected": "0.20962203888917214"
+          "expected": "0.20962203888917219"
         }
       ],
       "raw_word_cursor_after_binary_query": 10,
-      "raw_uint64_be_sha256": "a38986d66c84bec1b7775afcbd0d0af958aeab15655cdc6ff2d1483dc1f4b99d"
+      "raw_uint64_be_sha256": "a38986d66c84bec1b7775afcbd0d0af958aeab15655cdc6ff2d1483dc1f4b99d",
+      "u52_mantissas": [
+        4095213283612756,
+        328630037737521,
+        1750095631914600,
+        4025442370819808,
+        2049648670959951,
+        40017430118756,
+        927248428183592,
+        3188698061628889,
+        4283097313551061,
+        944053736229919
+      ]
     }
   ],
   "required_assertions": [
     "Recompute each canonical seed SHA-256 and the 128-bit seed integer exactly.",
     "Instantiate PCG64DXSM with that integer and compare every random_raw uint64 word exactly.",
-    "Compare each u53 mantissa exactly to raw_uint64 >> 11 and each uniform float to the stated formula.",
+    "Compare each u52 mantissa exactly to raw_uint64 >> 11 and each uniform float to the stated formula.",
     "Regenerate Box-Muller cosine outputs in the stated pair order; discard each sine output.",
     "For S09, confirm the first seven normals consume exactly 14 raw words in the cluster-then-query order.",
     "For S23, confirm four normals consume the first eight raw words and V_cq0/V_cq1 consume the next two raw words directly as uniforms, not as another normal pair.",
-    "Do not use NumPy Generator.normal, Generator.random, default_rng or distribution helpers in the oracle implementation."
+    "Do not use NumPy Generator.normal, Generator.random, default_rng or distribution helpers in the oracle implementation.",
+    "Every converted outer-DGP uniform is strictly greater than 0 and strictly less than 1; the maximum u52 mantissa must not round to 1.0 in binary64."
   ]
 }
