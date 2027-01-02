@@ -29,8 +29,12 @@ def metric_values(score: float) -> RetrievalMetricValues:
     )
 
 
-def subtract_metrics(before: RetrievalMetricValues, after: RetrievalMetricValues) -> RetrievalMetricValues:
-    def subtract(left: tuple[tuple[int, float], ...], right: tuple[tuple[int, float], ...]) -> tuple[tuple[int, float], ...]:
+def subtract_metrics(
+    before: RetrievalMetricValues, after: RetrievalMetricValues
+) -> RetrievalMetricValues:
+    def subtract(
+        left: tuple[tuple[int, float], ...], right: tuple[tuple[int, float], ...]
+    ) -> tuple[tuple[int, float], ...]:
         return tuple((k, new - old) for (k, old), (_, new) in zip(left, right, strict=True))
 
     return RetrievalMetricValues(
@@ -121,10 +125,22 @@ def make_comparison(
     treatment_metrics = aggregate(treatment_rows)
     return RetrievalComparison(
         control=RetrievalDetailedEvaluation(
-            "course", "course-hash", (1,), 1, {"algorithm": "synthetic"}, control_metrics, control_rows
+            "course",
+            "course-hash",
+            (1,),
+            1,
+            {"algorithm": "synthetic"},
+            control_metrics,
+            control_rows,
         ),
         treatment=RetrievalDetailedEvaluation(
-            "course", "course-hash", (1,), 1, {"algorithm": "synthetic"}, treatment_metrics, treatment_rows
+            "course",
+            "course-hash",
+            (1,),
+            1,
+            {"algorithm": "synthetic"},
+            treatment_metrics,
+            treatment_rows,
         ),
         per_query=per_query,
         aggregate_delta=subtract_metrics(control_metrics, treatment_metrics),
@@ -154,12 +170,14 @@ class BootstrapStatisticsTests(unittest.TestCase):
             type7_quantile([math.nan], 0.5)
 
     def test_paired_bootstrap_is_deterministic_and_non_confirmatory(self) -> None:
-        comparison = make_comparison((
+        comparison = make_comparison(
+            (
             ("q1", 0.25, 0.75, "sr", "c1", "sr"),
             ("q2", 0.75, 0.25, "sr", "c2", "sr"),
             ("q3", 0.5, 0.5, "en", "c3", "en"),
             ("q4", 0.5, 0.5, "en", "c4", "en"),
-        ))
+        )
+        )
         config = BootstrapConfig(0.95, 250, 20261231, exploratory=True)
         first = bootstrap_retrieval_comparison(comparison, config)
         self.assertEqual(first, bootstrap_retrieval_comparison(comparison, config))
@@ -171,10 +189,12 @@ class BootstrapStatisticsTests(unittest.TestCase):
         self.assertEqual(recall.paired_difference.estimate, 0.0)
 
     def test_identical_arms_have_exact_zero_delta_interval(self) -> None:
-        comparison = make_comparison((
+        comparison = make_comparison(
+            (
             ("q1", 0.25, 0.25, "sr", "c1", "sr"),
             ("q2", 0.75, 0.75, "sr", "c2", "sr"),
-        ))
+        )
+        )
         report = bootstrap_retrieval_comparison(
             comparison, BootstrapConfig(0.95, 100, 9, exploratory=True)
         )
@@ -184,12 +204,14 @@ class BootstrapStatisticsTests(unittest.TestCase):
             self.assertEqual(metric.paired_difference.upper, 0.0)
 
     def test_cross_stratum_cluster_preserved_as_one_unit(self) -> None:
-        comparison = make_comparison((
+        comparison = make_comparison(
+            (
             ("sr1", 0.2, 0.8, "sr", "family1", "sr"),
             ("en1", 0.2, 0.8, "en", "family1", "en"),
             ("sr2", 0.6, 0.4, "sr", "family2", "sr"),
             ("en2", 0.6, 0.4, "en", "family2", "en"),
-        ))
+        )
+        )
         report = bootstrap_retrieval_comparison(
             comparison, BootstrapConfig(0.95, 100, 2027, exploratory=True)
         )
@@ -198,10 +220,12 @@ class BootstrapStatisticsTests(unittest.TestCase):
         self.assertFalse(report.confirmatory_eligible)
 
     def test_single_cluster_signature_is_rejected(self) -> None:
-        comparison = make_comparison((
+        comparison = make_comparison(
+            (
             ("sr", 0.2, 0.8, "sr", "family", "sr"),
             ("en", 0.2, 0.8, "en", "family", "en"),
-        ))
+        )
+        )
         with self.assertRaisesRegex(ValueError, "fewer than two"):
             bootstrap_retrieval_comparison(
                 comparison, BootstrapConfig(0.95, 100, 1, exploratory=True)
