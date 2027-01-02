@@ -10,7 +10,7 @@ import hashlib
 import json
 import math
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from random import Random
 from typing import Literal
@@ -144,7 +144,7 @@ def type7_quantile(values: tuple[float, ...] | list[float], probability: float) 
     return ordered[lower] + fraction * (ordered[upper] - ordered[lower])
 
 
-def random53_randbelow(n: int, random_value: object) -> int:
+def random53_randbelow(n: int, random_value: Callable[[], float]) -> int:
     """Unbiased range(n) draw using Python random()'s 53-bit output.
 
     Accept only u < limit. In particular, u == limit is rejected.
@@ -521,14 +521,14 @@ def bootstrap_retrieval_comparison(
 
 
 __all__ = [
+    "MIN_CONFIRMATORY_REPLICATES",
+    "QUANTILE_METHOD",
+    "RNG_ALGORITHM",
     "BootstrapConfig",
     "BootstrapGroupSummary",
     "BootstrapMetricResult",
     "BootstrapReport",
     "ConfidenceInterval",
-    "MIN_CONFIRMATORY_REPLICATES",
-    "QUANTILE_METHOD",
-    "RNG_ALGORITHM",
     "bootstrap_retrieval_comparison",
     "random53_randbelow",
     "type7_quantile",
