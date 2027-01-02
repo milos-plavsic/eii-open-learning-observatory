@@ -6,8 +6,8 @@ import hashlib
 import json
 import math
 from collections import Counter
+from collections.abc import Callable
 from random import Random
-from typing import Callable
 
 from .retrieval_benchmark_statistics_sampling import (
     _estimate,
@@ -26,6 +26,7 @@ from .retrieval_benchmark_statistics_types import (
     _Query,
 )
 from .retrieval_benchmark_types import RetrievalComparison
+
 
 def type7_quantile(values: tuple[float, ...] | list[float], probability: float) -> float:
     """Return the Hyndman-Fan type-7 sample quantile."""
