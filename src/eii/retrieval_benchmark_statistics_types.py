@@ -12,6 +12,7 @@ MIN_CONFIRMATORY_REPLICATES = 10_000
 _UNSTRATIFIED = "__unstratified__"
 Signature = tuple[str, ...]
 
+
 @dataclass(frozen=True, slots=True)
 class BootstrapConfig:
     """Immutable paired-bootstrap configuration."""
