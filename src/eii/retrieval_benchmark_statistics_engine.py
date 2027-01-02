@@ -87,6 +87,7 @@ def _interval(estimate: float, draws: list[float], confidence_level: float) -> C
     )
 
 
+
 def _input_hash(
     comparison: RetrievalComparison,
     queries: tuple[_Query, ...],
