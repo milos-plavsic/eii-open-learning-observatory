@@ -9,11 +9,12 @@ from typing import Literal
 
 from .retrieval_benchmark_statistics_types import (
     _UNSTRATIFIED,
+    Signature,
     _Cluster,
     _Query,
-    Signature,
 )
 from .retrieval_benchmark_types import RetrievalComparison, RetrievalMetricValues
+
 
 def _metric_map(metrics: RetrievalMetricValues, max_depth: int) -> dict[str, float]:
     values: dict[str, float] = {}
