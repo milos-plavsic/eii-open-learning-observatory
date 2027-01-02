@@ -8,11 +8,10 @@ from collections.abc import Mapping
 from typing import Literal
 
 from .retrieval_benchmark_statistics_types import (
+    _UNSTRATIFIED,
     _Cluster,
     _Query,
-    BootstrapConfig,
     Signature,
-    _UNSTRATIFIED,
 )
 from .retrieval_benchmark_types import RetrievalComparison, RetrievalMetricValues
 
