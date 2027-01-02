@@ -16,7 +16,6 @@ from .retrieval_benchmark_statistics_sampling import (
     _weights,
 )
 from .retrieval_benchmark_statistics_types import (
-    MIN_CONFIRMATORY_REPLICATES,
     QUANTILE_METHOD,
     RNG_ALGORITHM,
     BootstrapConfig,
@@ -24,7 +23,6 @@ from .retrieval_benchmark_statistics_types import (
     BootstrapMetricResult,
     BootstrapReport,
     ConfidenceInterval,
-    _Cluster,
     _Query,
 )
 from .retrieval_benchmark_types import RetrievalComparison
