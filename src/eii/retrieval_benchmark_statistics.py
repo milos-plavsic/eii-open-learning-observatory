@@ -449,9 +449,9 @@ def bootstrap_retrieval_comparison(
     }
 
     rng = Random(config.seed)
-    control_draws = {metric: [] for metric in metric_keys}
-    treatment_draws = {metric: [] for metric in metric_keys}
-    delta_draws = {metric: [] for metric in metric_keys}
+    control_draws: dict[str, list[float]] = {metric: [] for metric in metric_keys}
+    treatment_draws: dict[str, list[float]] = {metric: [] for metric in metric_keys}
+    delta_draws: dict[str, list[float]] = {metric: [] for metric in metric_keys}
     for _ in range(config.replicates):
         multiplicities: Counter[str] = Counter()
         for clusters in groups.values():
