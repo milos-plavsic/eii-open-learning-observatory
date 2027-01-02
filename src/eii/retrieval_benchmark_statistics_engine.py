@@ -78,6 +78,7 @@ def random53_randbelow(n: int, random_value: Callable[[], float]) -> int:
         if draw < limit:
             return draw % n
 
+
 def _interval(estimate: float, draws: list[float], confidence_level: float) -> ConfidenceInterval:
     alpha = (1 - confidence_level) / 2
     return ConfidenceInterval(
@@ -138,6 +139,7 @@ def _input_hash(
         allow_nan=False,
     ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
 
 def bootstrap_retrieval_comparison(
     comparison: RetrievalComparison,
