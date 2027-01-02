@@ -128,9 +128,7 @@ def type7_quantile(values: tuple[float, ...] | list[float], probability: float) 
     ):
         raise ValueError("probability must be finite and between zero and one")
     if any(
-        isinstance(value, bool)
-        or not isinstance(value, (int, float))
-        or not math.isfinite(value)
+        isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
         for value in values
     ):
         raise ValueError("quantile values must all be finite numbers")
@@ -197,9 +195,8 @@ def _validated_queries(comparison: RetrievalComparison) -> tuple[_Query, ...]:
 
     control_by_id = {item.query_id: item for item in control.per_query}
     treatment_by_id = {item.query_id: item for item in treatment.per_query}
-    if (
-        len(control_by_id) != len(control.per_query)
-        or len(treatment_by_id) != len(treatment.per_query)
+    if len(control_by_id) != len(control.per_query) or len(treatment_by_id) != len(
+        treatment.per_query
     ):
         raise ValueError("query IDs must be unique in both paired arms")
     if set(control_by_id) != set(treatment_by_id):
@@ -287,7 +284,9 @@ def _group_clusters(
 ) -> dict[Signature, tuple[_Cluster, ...]]:
     cluster_queries: dict[str, list[_Query]] = {}
     for query in queries:
-        key = f"query:{query.query_id}" if query.cluster_id is None else f"cluster:{query.cluster_id}"
+        key = (
+            f"query:{query.query_id}" if query.cluster_id is None else f"cluster:{query.cluster_id}"
+        )
         cluster_queries.setdefault(key, []).append(query)
 
     grouped: dict[Signature, list[_Cluster]] = {}
@@ -356,7 +355,9 @@ def _estimate(
                         weighted_total += multiplicity * values[metric]
                         query_total += multiplicity
             if query_total == 0:
-                raise ValueError(f"bootstrap replicate omitted signature/stratum cell {(signature, stratum)!r}")
+                raise ValueError(
+                    f"bootstrap replicate omitted signature/stratum cell {(signature, stratum)!r}"
+                )
             mixture += shares[(signature, stratum)] * weighted_total / query_total
         result += stratum_weight * mixture
     return result
