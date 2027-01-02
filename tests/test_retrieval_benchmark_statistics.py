@@ -172,11 +172,11 @@ class BootstrapStatisticsTests(unittest.TestCase):
     def test_paired_bootstrap_is_deterministic_and_non_confirmatory(self) -> None:
         comparison = make_comparison(
             (
-            ("q1", 0.25, 0.75, "sr", "c1", "sr"),
-            ("q2", 0.75, 0.25, "sr", "c2", "sr"),
-            ("q3", 0.5, 0.5, "en", "c3", "en"),
-            ("q4", 0.5, 0.5, "en", "c4", "en"),
-        )
+                ("q1", 0.25, 0.75, "sr", "c1", "sr"),
+                ("q2", 0.75, 0.25, "sr", "c2", "sr"),
+                ("q3", 0.5, 0.5, "en", "c3", "en"),
+                ("q4", 0.5, 0.5, "en", "c4", "en"),
+            )
         )
         config = BootstrapConfig(0.95, 250, 20261231, exploratory=True)
         first = bootstrap_retrieval_comparison(comparison, config)
@@ -191,9 +191,9 @@ class BootstrapStatisticsTests(unittest.TestCase):
     def test_identical_arms_have_exact_zero_delta_interval(self) -> None:
         comparison = make_comparison(
             (
-            ("q1", 0.25, 0.25, "sr", "c1", "sr"),
-            ("q2", 0.75, 0.75, "sr", "c2", "sr"),
-        )
+                ("q1", 0.25, 0.25, "sr", "c1", "sr"),
+                ("q2", 0.75, 0.75, "sr", "c2", "sr"),
+            )
         )
         report = bootstrap_retrieval_comparison(
             comparison, BootstrapConfig(0.95, 100, 9, exploratory=True)
@@ -206,11 +206,11 @@ class BootstrapStatisticsTests(unittest.TestCase):
     def test_cross_stratum_cluster_preserved_as_one_unit(self) -> None:
         comparison = make_comparison(
             (
-            ("sr1", 0.2, 0.8, "sr", "family1", "sr"),
-            ("en1", 0.2, 0.8, "en", "family1", "en"),
-            ("sr2", 0.6, 0.4, "sr", "family2", "sr"),
-            ("en2", 0.6, 0.4, "en", "family2", "en"),
-        )
+                ("sr1", 0.2, 0.8, "sr", "family1", "sr"),
+                ("en1", 0.2, 0.8, "en", "family1", "en"),
+                ("sr2", 0.6, 0.4, "sr", "family2", "sr"),
+                ("en2", 0.6, 0.4, "en", "family2", "en"),
+            )
         )
         report = bootstrap_retrieval_comparison(
             comparison, BootstrapConfig(0.95, 100, 2027, exploratory=True)
@@ -222,9 +222,9 @@ class BootstrapStatisticsTests(unittest.TestCase):
     def test_single_cluster_signature_is_rejected(self) -> None:
         comparison = make_comparison(
             (
-            ("sr", 0.2, 0.8, "sr", "family", "sr"),
-            ("en", 0.2, 0.8, "en", "family", "en"),
-        )
+                ("sr", 0.2, 0.8, "sr", "family", "sr"),
+                ("en", 0.2, 0.8, "en", "family", "en"),
+            )
         )
         with self.assertRaisesRegex(ValueError, "fewer than two"):
             bootstrap_retrieval_comparison(
